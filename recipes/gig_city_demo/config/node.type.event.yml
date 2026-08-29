@@ -1,0 +1,10 @@
+langcode: en
+status: true
+dependencies: {  }
+name: Event
+type: event
+description: 'Community calendar events — authored or imported from external iCal feeds.'
+help: 'Create a calendar event. Use for authored events (e.g. recurring study groups). Imported events from external iCal feeds (meetup.com, Google Calendar) are created automatically by the Feeds module.'
+new_revision: true
+preview_mode: 1
+display_submitted: false

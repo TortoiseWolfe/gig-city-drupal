@@ -1,0 +1,180 @@
+services:
+  mariadb:
+    image: wodby/mariadb:${MARIADB_TAG:-11.4-3.34.5}
+    container_name: ${PROJECT_NAME}_mariadb
+    stop_grace_period: 30s
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${DB_NAME}
+      MYSQL_USER: ${DB_USER}
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+      MYSQL_TRANSACTION_ISOLATION: READ-COMMITTED
+    volumes:
+      - drupal_db_data:/var/lib/mysql
+      - ./db-snapshot.sql.gz:/docker-entrypoint-initdb.d/01-snapshot.sql.gz:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  php:
+    image: wodby/drupal-cms:${DRUPAL_CMS_TAG:-2-1.3.5}
+    container_name: ${PROJECT_NAME}_php
+    restart: unless-stopped
+    environment:
+      # Local only. This script also ships to production as a Swarm config;
+      # .local/.localhost there would let prod trust any Host: ending in them.
+      TRUSTED_HOSTS_ALLOW_LOCAL: "1"
+      DB_HOST: ${DB_HOST}
+      DB_PORT: ${DB_PORT}
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+      DB_NAME: ${DB_NAME}
+      DB_DRIVER: ${DB_DRIVER}
+      PHP_FPM_CLEAR_ENV: "no"
+      # /calendar renders every recurring-event occurrence into fullcalendar_view's
+      # drupalSettings JSON (~1.5 MB/event); the Byte/Canvas page wrapper pushes a
+      # populated calendar past the wodby image's 512 MB default and 500s the page
+      # (#95). 1 GB gives comfortable headroom. The import bounds each series to a
+      # [-7d, +3mo] window (cd_smart_date_import) so the count stays sane too.
+      PHP_MEMORY_LIMIT: ${PHP_MEMORY_LIMIT:-1024M}
+    volumes:
+      - drupal_codebase:/var/www/html
+      # Phase 1 (#229 re-platform): the REPO owns composer.json + composer.lock —
+      # the reproducible dependency set. Bind-mount them over the Wodby image's
+      # copies so `make build` runs `composer install` from OUR lock instead of an
+      # unconstrained `composer update`. Phase 2 moves this into a Dockerfile.
+      - ./composer.json:/var/www/html/composer.json
+      - ./composer.lock:/var/www/html/composer.lock
+      # patches.lock.json (cweagans/composer-patches 2.x) — committed so
+      # `composer install` applies the fullcalendar_view #200 + canvas #215
+      # patches deterministically (2.x applies from this lock, not extra.patches).
+      - ./patches.lock.json:/var/www/html/patches.lock.json
+      - ./themes/byte_theme:/var/www/html/web/themes/contrib/byte_theme
+      - ./modules/byte_menu:/var/www/html/web/modules/custom/byte_menu
+      - ./modules/cd_event_ics:/var/www/html/web/modules/custom/cd_event_ics
+      - ./modules/cd_smart_date_import:/var/www/html/web/modules/custom/cd_smart_date_import
+      - ./modules/cd_feeds_ical_url:/var/www/html/web/modules/custom/cd_feeds_ical_url
+      - ./modules/cd_naics_autocomplete:/var/www/html/web/modules/custom/cd_naics_autocomplete
+      - ./modules/cd_unspsc_autocomplete:/var/www/html/web/modules/custom/cd_unspsc_autocomplete
+      - ./recipes/gig_city_demo:/var/www/html/recipes/gig_city_demo
+      # Contrib patches (#200) — composer-patches reads patch files from the
+      # composer root; bind-mount them so `make build`'s composer step can apply
+      # the vendored fullcalendar_view des-loop fix. See extra.patches in the
+      # Makefile build target.
+      - ./patches:/var/www/html/patches
+      - ./files:/var/www/html/web/sites/default/files
+      - ./scripts/add-trusted-hosts.sh:/docker-entrypoint-init.d/30-trusted-hosts.sh:ro
+    depends_on:
+      mariadb:
+        condition: service_healthy
+    # php-fpm readiness (#237). The wodby image runs a secondary FPM pool on :9001
+    # with ping.path=/ping enabled (zz-www.conf); cgi-fcgi pinging it returns
+    # "pong" only once FPM is accepting connections. Lets nginx gate on php being
+    # ready instead of merely started. (The main pool nginx proxies is :9000, which
+    # has no ping path — :9001 is the wodby-provided health endpoint.)
+    healthcheck:
+      test: ["CMD-SHELL", "SCRIPT_NAME=/ping SCRIPT_FILENAME=/ping REQUEST_METHOD=GET cgi-fcgi -bind -connect 127.0.0.1:9001 | grep -q pong"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      # 30s is enough for a WARM boot and not for a COLD one, which is why a
+      # from-zero `make up` fails while a restart looks fine. On an empty
+      # drupal_codebase volume the wodby entrypoint rsyncs the whole Drupal CMS
+      # tree into /var/www/html before it ever starts FPM ("Drupal CMS not found
+      # in /var/www/html - copying now..."), so the ping endpoint does not exist
+      # yet and the probe fails for real. Compose then marks php unhealthy and
+      # nginx, which gates on service_healthy above, aborts the whole `up` with
+      # "dependency failed to start: container ..._php is unhealthy" — measured
+      # 2026-08-12, with php going healthy on its own ~21s later. Failures during
+      # start_period do not count toward `retries`, so widening it costs nothing
+      # on a warm boot and is what makes the cold path survive the copy.
+      start_period: 180s
+
+  nginx:
+    image: wodby/nginx:${NGINX_TAG:-1.28-5.46.8}
+    container_name: ${PROJECT_NAME}_nginx
+    restart: unless-stopped
+    environment:
+      NGINX_BACKEND_HOST: php
+      NGINX_SERVER_ROOT: /var/www/html/web
+      NGINX_VHOST_PRESET: ${NGINX_VHOST_PRESET}
+    volumes:
+      - drupal_codebase:/var/www/html
+      - ./themes/byte_theme:/var/www/html/web/themes/contrib/byte_theme
+      - ./modules/byte_menu:/var/www/html/web/modules/custom/byte_menu
+      - ./modules/cd_event_ics:/var/www/html/web/modules/custom/cd_event_ics
+      - ./modules/cd_smart_date_import:/var/www/html/web/modules/custom/cd_smart_date_import
+      - ./modules/cd_feeds_ical_url:/var/www/html/web/modules/custom/cd_feeds_ical_url
+      - ./modules/cd_naics_autocomplete:/var/www/html/web/modules/custom/cd_naics_autocomplete
+      - ./modules/cd_unspsc_autocomplete:/var/www/html/web/modules/custom/cd_unspsc_autocomplete
+      - ./files:/var/www/html/web/sites/default/files
+    depends_on:
+      # Gate on php being READY (healthy), not merely started (#237) — avoids
+      # nginx briefly 502ing while FPM is still booting on a cold `docker compose up`.
+      php:
+        condition: service_healthy
+    ports:
+      - "${DRUPAL_PORT:-8080}:80"
+
+  crond:
+    image: wodby/drupal-cms:${DRUPAL_CMS_TAG:-2-1.3.5}
+    container_name: ${PROJECT_NAME}_crond
+    restart: unless-stopped
+    environment:
+      # Local only. This script also ships to production as a Swarm config;
+      # .local/.localhost there would let prod trust any Host: ending in them.
+      TRUSTED_HOSTS_ALLOW_LOCAL: "1"
+      DB_HOST: ${DB_HOST}
+      DB_PORT: ${DB_PORT}
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+      DB_NAME: ${DB_NAME}
+      DB_DRIVER: ${DB_DRIVER}
+      GITHUB_BACKUP_TOKEN: ${GITHUB_BACKUP_TOKEN:-}
+      GITHUB_REPO: ${GITHUB_REPO:-}
+      CRONTAB: "0 * * * * drush -r /var/www/html/web cron\n0 3 * * 0 /usr/local/bin/backup-offsite.sh"
+    command: sudo -E crond -f -d 0
+    volumes:
+      - drupal_codebase:/var/www/html
+      - ./themes/byte_theme:/var/www/html/web/themes/contrib/byte_theme
+      - ./modules/byte_menu:/var/www/html/web/modules/custom/byte_menu
+      - ./modules/cd_event_ics:/var/www/html/web/modules/custom/cd_event_ics
+      - ./modules/cd_smart_date_import:/var/www/html/web/modules/custom/cd_smart_date_import
+      - ./modules/cd_feeds_ical_url:/var/www/html/web/modules/custom/cd_feeds_ical_url
+      - ./modules/cd_naics_autocomplete:/var/www/html/web/modules/custom/cd_naics_autocomplete
+      - ./modules/cd_unspsc_autocomplete:/var/www/html/web/modules/custom/cd_unspsc_autocomplete
+      - ./files:/var/www/html/web/sites/default/files
+      - ./scripts/add-trusted-hosts.sh:/docker-entrypoint-init.d/30-trusted-hosts.sh:ro
+      - ./scripts/backup-offsite.sh:/usr/local/bin/backup-offsite.sh:ro
+    depends_on:
+      mariadb:
+        condition: service_healthy
+
+  # --- Optional tools (start with: docker compose --profile tools up -d) ---
+
+  mailpit:
+    image: axllent/mailpit:v1.20
+    container_name: ${PROJECT_NAME}_mailpit
+    restart: unless-stopped
+    profiles: ["tools"]
+    ports:
+      - "8025:8025"
+
+  # adminer:
+  #   image: wodby/adminer:latest
+  #   container_name: ${PROJECT_NAME}_adminer
+  #   restart: unless-stopped
+  #   profiles: ["tools"]
+  #   environment:
+  #     ADMINER_DEFAULT_DB_HOST: ${DB_HOST}
+  #     ADMINER_DEFAULT_DB_NAME: ${DB_NAME}
+  #   ports:
+  #     - "9080:9000"
+
+volumes:
+  drupal_db_data:
+  drupal_codebase:

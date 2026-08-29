@@ -1,0 +1,54 @@
+{#
+/**
+ * @file
+ * Event teaser — emits the cd-cal__event structure so imported events
+ * render with the calendar-river visual treatment on /calendar.
+ *
+ * RECIPE-04 §10.5 Option A: consume the Views block output via
+ * template override, no SDC schema change. Paired with
+ * views-view-unformatted--events--block-upcoming.html.twig which
+ * drops the default row wrapper.
+ */
+#}
+{# Render event times in Gig City local time (#60 polish). Drupal's
+   default TZ is UTC; without an explicit `timezone` arg, format_date
+   shows the UTC clock, which made Cherry St Tavern events appear as
+   "12am" when they're actually 8pm Eastern. Hard-coding America/New_York
+   covers both EST and EDT — Gig City is in the Eastern timezone year
+   round (no Tennessee timezone splits affect Hamilton County). #}
+{% set event_tz = 'America/New_York' %}
+{% set when = node.field_when.value %}
+{% set month = when ? when|format_date('custom', 'M', event_tz) : '' %}
+{% set day = when ? when|format_date('custom', 'd', event_tz) : '' %}
+{% set weekday = when ? when|format_date('custom', 'D', event_tz) : '' %}
+{# AM/PM 12-hour time per ticket #60. Uses 'ga' for whole hours (e.g. "9am")
+   and 'g:ia' for hours with minutes (e.g. "9:30am"). Same convention as the
+   smart_date_default format and CLAUDE.md's ampm_reduce setting. #}
+{% set start_time = when ? (when|format_date('custom', 'i', event_tz) == '00' ? when|format_date('custom', 'ga', event_tz) : when|format_date('custom', 'g:ia', event_tz)) : '' %}
+{% set end_time = node.field_when.end_value ? (node.field_when.end_value|format_date('custom', 'i', event_tz) == '00' ? node.field_when.end_value|format_date('custom', 'ga', event_tz) : node.field_when.end_value|format_date('custom', 'g:ia', event_tz)) : '' %}
+{% set title = label|render|striptags|trim %}
+{% set source_entity = node.field_source.entity %}
+{% set source = source_entity ? source_entity.label()|striptags|trim : '' %}
+{% set place = node.field_place.value|default('') %}
+
+<article{{ attributes.addClass('cd-cal__event') }}>
+  <div class="cd-cal__date">
+    <span class="cd-cal__month">{{ month }}</span>
+    <span class="cd-cal__day">{{ day }}</span>
+    <span class="cd-cal__weekday">{{ weekday }}</span>
+  </div>
+  <div class="cd-cal__info">
+    <h4 class="cd-cal__title">
+      <a href="{{ url|cd_safe_href }}">{{ title }}</a>
+    </h4>
+    {% if source %}
+      <div class="cd-cal__who"><span class="cd-cal__src">{{ source }}</span></div>
+    {% endif %}
+  </div>
+  <div class="cd-cal__time">
+    {{ start_time }}{% if end_time %} → {{ end_time }}{% endif %}
+    {% if place %}
+      <span class="cd-cal__place">{{ place }}</span>
+    {% endif %}
+  </div>
+</article>

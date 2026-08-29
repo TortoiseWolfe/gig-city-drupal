@@ -1,0 +1,59 @@
+{#
+/**
+ * @file
+ * cd-prejoin-form — homepage email field + GET pass-through to
+ * the prejoin webform (#61).
+ *
+ * The visitor types their email on the homepage and clicks the
+ * Pre-join button. Submission is `method="get" action="/prejoin"`,
+ * which navigates to /prejoin?email=<typed-value>. The destination
+ * webform (webform.webform.prejoin) has `#prepopulate: true` on its
+ * email field, so the field arrives pre-populated and the visitor
+ * just clicks the Drupal Submit button (or relies on inline
+ * client-side autosubmit if we add that later).
+ *
+ * Why GET pass-through instead of inline POST: rendering the Drupal
+ * webform inside this SDC requires either twig_tweak's
+ * drupal_entity_form (blocked by SDC twig sandbox) or a raw POST
+ * with Drupal's form_build_id + CSRF token (not available in static
+ * SDC twig). GET pre-fill is the simplest correct path that keeps
+ * the visitor's email-typing on the homepage where it's expected.
+ *
+ * Confirmation flows: after /prejoin's Drupal submit, the visitor
+ * sees the inline confirmation message ("We'll be in touch…") which
+ * Drupal renders wrapped in messages classes. The cd-pjf__form-wrap
+ * div uses role="status" aria-live="polite" so any inline status
+ * messages anchored to this section get announced to screen
+ * readers.
+ */
+#}
+<section class="cd-pjf"{% if anchor_id %} id="{{ anchor_id }}"{% endif %}>
+  <div class="cd-pjf__head">
+    <div class="cd-pjf__eyebrow">{{ eyebrow }}</div>
+    <h2 class="cd-pjf__heading">{{ heading|cd_inline_html }}</h2>
+    <p class="cd-pjf__intro">{{ intro }}</p>
+  </div>
+
+  <div class="cd-pjf__card">
+    <div class="cd-pjf__status">
+      <span class="cd-pjf__pulse" aria-hidden="true"></span>
+      <span>{{ status_label }}</span>
+    </div>
+    <div class="cd-pjf__form-wrap" role="status" aria-live="polite" aria-atomic="true">
+      <form class="cd-pjf__form" action="/prejoin" method="get" novalidate>
+        <label class="cd-pjf__label" for="cd-pjf-email">Your email</label>
+        <div class="cd-pjf__row">
+          <input class="cd-pjf__input"
+                 type="email"
+                 id="cd-pjf-email"
+                 name="email"
+                 placeholder="{{ placeholder }}"
+                 autocomplete="email"
+                 required>
+          <button class="cd-pjf__btn" type="submit">{{ button_label }}</button>
+        </div>
+        <p class="cd-pjf__fineprint">No commitment. No spam. We'll only reach out when the co-op opens.</p>
+      </form>
+    </div>
+  </div>
+</section>

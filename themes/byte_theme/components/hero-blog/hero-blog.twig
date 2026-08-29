@@ -1,0 +1,62 @@
+{% set classes = classes|default([])|merge(['hero-blog', 'py-8', 'md:py-12'])|filter(v => v is not empty) %}
+
+{% set date_formatted = date|date('m.d.Y') %}
+
+<section class="{{ classes|join(' ') }} cq-full">
+  <div class="hero-blog--content container mx-auto flex flex-col gap-8 px-6 md:w-full md:gap-12 lg:w-10/12 xl:w-8/12">
+    <p>
+      <time datetime="{{ date_formatted }}">{{ date_formatted }}</time>
+    </p>
+
+    {{
+      include(
+        'byte_theme:heading',
+        {
+          heading_text: heading_text|default(''),
+          level: level|default(1),
+          url: 'No URL',
+          text_color: 'default',
+          text_size: 'heading-responsive-6xl',
+          align: 'left'
+        },
+        with_context: false
+      )
+    }}
+
+    {% if author is not empty %}
+      <p>
+        By {{ author }}
+      </p>
+    {% endif %}
+  </div>
+
+  {# w-full, not w:full — the colon form emits no CSS (#306). #}
+  <div class="w-full relative [&_.cq-full]:mx-0 [&_.cq-full]:w-full">
+    <div class="relative mx-auto mt-8 px-6 md:mt-12 lg:w-full xl:w-10/12">
+      {# Wrap the image in .hero-blog__figure so it caps at a 16:9 box
+         max 360px tall on desktop+ (CSS lives in hero-blog.tailwind.css).
+         The Canvas-generated <img> uses srcset/sizes and natural width/
+         height, so without this wrapper the image renders at its native
+         ratio and pushes body content below the fold on wide viewports
+         (probe-measured 1035px tall at 1920×1080). #}
+      {# Guard on a real src: a blog post with no field_featured_image passes an
+         empty `media`, and `canvas:image` REQUIRES a non-NULL src/alt — with no
+         guard it throws Twig RuntimeError "[canvas:image/src] NULL value found"
+         which renders as an error block at the top of the post. `ignore missing`
+         only covers a missing template, not NULL props. So only render the image
+         when there is one; imageless posts get a clean title+date hero. #}
+      {% if media.src is defined and media.src is not empty %}
+        <div class="hero-blog__figure">
+          {% include 'canvas:image' ignore missing with {
+            src: media.src,
+            alt: media.alt|default(''),
+            width: media.width,
+            height: media.height,
+            loading: 'eager'
+          } only %}
+        </div>
+      {% endif %}
+    </div>
+    <div class="absolute -bottom-8 z-[-1] h-[calc(33.3%+32px)] w-full bg-accent md:-bottom-12 md:h-[calc(33.3%+48px)]"></div>
+  </div>
+</section>

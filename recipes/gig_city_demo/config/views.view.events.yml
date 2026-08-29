@@ -1,0 +1,407 @@
+langcode: en
+status: true
+dependencies:
+  config:
+    - core.entity_view_mode.node.teaser
+    - field.storage.node.field_when
+    - node.type.event
+    - taxonomy.vocabulary.event_source
+  module:
+    - fullcalendar_view
+    - node
+    - smart_date
+    - taxonomy
+    - user
+id: events
+label: Events
+module: views
+description: 'Community calendar events — authored + imported.'
+tag: gig_city_demo
+base_table: node_field_data
+base_field: nid
+display:
+  default:
+    id: default
+    display_title: Default
+    display_plugin: default
+    position: 0
+    display_options:
+      title: 'Upcoming events'
+      fields: {  }
+      pager:
+        type: mini
+        options:
+          offset: 0
+          items_per_page: 25
+      exposed_form:
+        type: basic
+        options: {  }
+      access:
+        type: perm
+        options:
+          perm: 'access content'
+      cache:
+        type: tag
+        options: {  }
+      empty:
+        area:
+          id: area
+          table: views
+          field: area
+          plugin_id: text
+          empty: true
+          content:
+            value: '<p>No upcoming events yet.</p>'
+            format: basic_html
+      sorts:
+        field_when_value:
+          id: field_when_value
+          table: node__field_when
+          field: field_when_value
+          relationship: none
+          group_type: group
+          plugin_id: standard
+          order: ASC
+      arguments: {  }
+      filters:
+        status:
+          id: status
+          table: node_field_data
+          field: status
+          entity_type: node
+          entity_field: status
+          plugin_id: boolean
+          value: '1'
+          group: 1
+        type:
+          id: type
+          table: node_field_data
+          field: type
+          entity_type: node
+          entity_field: type
+          plugin_id: bundle
+          value:
+            event: event
+          group: 1
+        field_when_value:
+          id: field_when_value
+          table: node__field_when
+          field: field_when_value
+          relationship: none
+          plugin_id: date
+          operator: '>='
+          value:
+            min: ''
+            max: ''
+            value: now
+            type: offset
+          group: 1
+          expose:
+            label: ''
+            use_operator: false
+            operator: ''
+            identifier: ''
+            required: false
+            remember: false
+            multiple: false
+            default_group: All
+            default_group_multiple: {  }
+      style:
+        type: default
+        options:
+          grouping: {  }
+          row_class: ''
+          default_row_class: true
+          uses_fields: false
+      row:
+        type: 'entity:node'
+        options:
+          view_mode: teaser
+      query:
+        type: views_query
+        options: {  }
+      relationships: {  }
+      header: {  }
+      footer: {  }
+      display_extenders: {  }
+    cache_metadata:
+      max-age: -1
+      contexts:
+        - 'languages:language_interface'
+        - url.query_args
+        - 'user.node_grants:view'
+        - user.permissions
+      tags: {  }
+  block_upcoming:
+    id: block_upcoming
+    display_title: 'Upcoming (3 nearest)'
+    display_plugin: block
+    position: 2
+    display_options:
+      pager:
+        type: some
+        options:
+          offset: 0
+          items_per_page: 3
+      defaults:
+        pager: false
+      display_extenders: {  }
+    cache_metadata:
+      max-age: -1
+      contexts:
+        - 'languages:language_interface'
+        - 'user.node_grants:view'
+        - user.permissions
+      tags: {  }
+  page_month:
+    id: page_month
+    display_title: Month
+    display_plugin: page
+    position: 3
+    display_options:
+      fields:
+        title:
+          id: title
+          table: node_field_data
+          field: title
+          entity_type: node
+          entity_field: title
+          plugin_id: field
+          label: ''
+          exclude: false
+          type: string
+          settings:
+            link_to_entity: true
+        field_when:
+          id: field_when
+          table: node__field_when
+          field: field_when
+          relationship: none
+          plugin_id: field
+          label: ''
+          exclude: false
+          type: smartdate_default
+          settings:
+            format: default
+            force_chronological: 0
+            add_classes: 0
+            time_wrapper: 1
+            localize: 0
+            parts:
+              - start
+              - end
+            timezone_override: ''
+      pager:
+        type: none
+        options:
+          offset: 0
+      filters:
+        status:
+          id: status
+          table: node_field_data
+          field: status
+          entity_type: node
+          entity_field: status
+          plugin_id: boolean
+          value: '1'
+          group: 1
+        type:
+          id: type
+          table: node_field_data
+          field: type
+          entity_type: node
+          entity_field: type
+          plugin_id: bundle
+          value:
+            event: event
+          group: 1
+        field_when_value:
+          id: field_when_value
+          table: node__field_when
+          field: field_when_value
+          relationship: none
+          plugin_id: date
+          operator: '>='
+          value:
+            min: ''
+            max: ''
+            value: now
+            type: offset
+          group: 1
+          expose:
+            label: ''
+            use_operator: false
+            operator: ''
+            identifier: ''
+            required: false
+            remember: false
+            multiple: false
+            default_group: All
+            default_group_multiple: {  }
+        field_source_target_id:
+          id: field_source_target_id
+          table: node__field_source
+          field: field_source_target_id
+          relationship: none
+          group_type: group
+          admin_label: ''
+          entity_type: node
+          entity_field: field_source
+          plugin_id: taxonomy_index_tid
+          operator: or
+          value: {  }
+          group: 1
+          exposed: true
+          expose:
+            operator_id: field_source_target_id_op
+            label: Source
+            description: ''
+            use_operator: false
+            operator: field_source_target_id_op
+            operator_limit_selection: false
+            operator_list: {  }
+            identifier: source
+            required: false
+            remember: false
+            multiple: true
+            remember_roles:
+              authenticated: authenticated
+            reduce: false
+          is_grouped: false
+          group_info:
+            label: ''
+            description: ''
+            identifier: ''
+            optional: true
+            widget: select
+            multiple: false
+            remember: false
+            default_group: All
+            default_group_multiple: {  }
+            group_items: {  }
+          reduce_duplicates: false
+          vid: event_source
+          type: select
+          hierarchy: false
+          limit: true
+          error_message: true
+      # Source filter renders as checkboxes via Better Exposed Filters
+      # (#60.D). Auto-submit on click — the client's May 4 ask: "Filter
+      # calendars, switch them on & off." Migrated from page_list to
+      # page_month after the /events list URL was consolidated into
+      # /calendar (Task 10).
+      exposed_form:
+        type: bef
+        options:
+          submit_button: Apply
+          reset_button: true
+          reset_button_label: Reset
+          exposed_sorts_label: 'Sort by'
+          expose_sort_order: true
+          sort_asc_label: Asc
+          sort_desc_label: Desc
+          text_input_required: 'Select any filter and click on Apply to see results'
+          text_input_required_format: plain_text
+          bef:
+            general:
+              autosubmit: true
+              autosubmit_exclude_textfield: false
+              autosubmit_textfield_delay: 500
+              autosubmit_hide: true
+              input_required: false
+              allow_secondary: false
+              secondary_label: 'More filters'
+              secondary_open: false
+            sort:
+              plugin_id: default
+              advanced:
+                collapsible: false
+                collapsible_label: ''
+                is_secondary: false
+            pager:
+              plugin_id: default
+              advanced:
+                is_secondary: false
+            filter:
+              field_source_target_id:
+                plugin_id: bef
+                advanced:
+                  sort_options: false
+                  placeholder_text: ''
+                  rewrite:
+                    filter_rewrite_values: ''
+                    filter_rewrite_values_key: false
+                  collapsible: false
+                  is_secondary: false
+                  collapsible_label: ''
+      style:
+        type: fullcalendar_view_display
+        options:
+          grouping: {  }
+          row_class: ''
+          default_row_class: true
+          start: field_when
+          end: field_when
+          title: title
+          # Per the client's May 16 + May 20 follow-up: Today button is back.
+          # fullcalendar still marks it `disabled` whenever the current
+          # month is in view, but the CSS in cd-events-filter.css now
+          # styles `.fc-today-button:disabled` as a quiet, still-visibly-
+          # a-button "currently focused on today" affordance instead of
+          # dead chrome. The May 13 attempt at JS attribute stripping
+          # (commit 296b909, reverted in 721d576) is NOT reintroduced;
+          # CSS alone is enough and carries no risk of mutating
+          # fullcalendar's DOM mid-render.
+          left_buttons: 'today,prev,next'
+          # listWeek is BACK per the client's Jun 9 email ("View as agenda",
+          # #92), superseding his May 7 "week and month are great"
+          # (#60.C) that originally dropped it. Mobile (<768px) already
+          # auto-renders the list view; this restores the desktop
+          # toggle.
+          right_buttons: 'dayGridMonth,timeGridWeek,listWeek'
+          default_view: dayGridMonth
+          nav_links: 1
+          tax_field: ''
+          vocabularies: {  }
+          rrule: ''
+          duration: ''
+          color_bundles: {  }
+          color_taxonomies: {  }
+          date_category_id: ''
+          business_hours: {  }
+          timezone: America/New_York
+          week_numbers: false
+          now_indicator: true
+          event_limit: 2
+      row:
+        type: fields
+        options: {  }
+      # No sort (#200): the inherited field_when_value ASC sort JOINs the
+      # multi-value node__field_when table and puts the delta column in the
+      # SELECT — combined with the >=now filter that made the query return one
+      # row per FUTURE OCCURRENCE (166 rows from 13 nodes measured live).
+      # fullcalendar positions events client-side, so a server-side sort buys
+      # nothing here. The row collapse itself is a GROUP BY added by
+      # cd_smart_date_import_query_views_events_alter() — see that hook's
+      # docblock for why Views' distinct/aggregation options can't do it.
+      sorts: {  }
+      defaults:
+        pager: false
+        style: false
+        row: false
+        fields: false
+        filters: false
+        exposed_form: false
+        sorts: false
+      display_extenders: {  }
+      path: calendar
+    cache_metadata:
+      max-age: -1
+      contexts:
+        - 'languages:language_content'
+        - 'languages:language_interface'
+        - url
+        - 'user.node_grants:view'
+        - user.permissions
+      tags:
+        - 'config:field.storage.node.field_when'

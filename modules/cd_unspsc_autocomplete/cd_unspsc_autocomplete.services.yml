@@ -1,0 +1,6 @@
+services:
+  cd_unspsc_autocomplete.data_loader:
+    class: Drupal\cd_unspsc_autocomplete\UnspscDataLoader
+    arguments:
+      - '@extension.list.module'
+      - '@cache.default'

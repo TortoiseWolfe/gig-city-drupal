@@ -1,0 +1,173 @@
+/**
+ * @file cd-feature-grid.tailwind.css
+ * Three-card asymmetric cascade (recipe 05).
+ * Visual reference: docs/mockups/gigcity/index.html (.section §02).
+ */
+
+.cd-fg {
+  position: relative;
+  padding: 72px 0 168px;  /* +96px to absorb card-3's translateY */
+}
+
+.cd-fg__head {
+  margin-bottom: 48px;
+}
+
+.cd-fg__label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--cd-grid-teal);
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.cd-fg__label::before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--cd-bridge-copper);
+}
+
+.cd-fg__heading {
+  font-family: var(--font-serif);
+  font-weight: 500;
+  font-size: clamp(36px, 4.2vw, 64px);
+  line-height: 1.0;
+  letter-spacing: -0.025em;
+  margin: 0 0 18px;
+  color: var(--cd-river-slate);
+  font-variation-settings: "opsz" 96, "SOFT" 30;
+  font-feature-settings: "ss01", "liga";
+  max-width: 18ch;
+}
+.cd-fg__heading em {
+  font-style: italic;
+  font-weight: 400;
+  color: var(--cd-grid-teal);
+  font-variation-settings: "opsz" 96, "SOFT" 60;
+}
+
+.cd-fg__intro {
+  max-width: 56ch;
+  font-size: 19px;
+  color: var(--cd-river-slate);
+  margin: 0;
+  opacity: 0.85;
+}
+
+/* Asymmetric diagonal cascade — data flowing down the bridge */
+.cd-fg__grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 24px;
+  row-gap: 24px;
+  align-items: start;
+  margin-top: 48px;
+}
+.cd-fg__card {
+  background: #ffffff;
+  border: 1px solid rgba(10,77,140,0.18);
+  border-radius: 6px;
+  padding: 32px 28px;
+  position: relative;
+  transition: transform 280ms cubic-bezier(.2,.7,.3,1),
+              box-shadow 280ms ease,
+              border-color 200ms ease;
+  /* Reserve top-left corner for the drafting ID */
+  padding-top: 44px;
+}
+/* 12-col grid; 3 cards × 4 cols = 12. Cascade via translateY only. */
+.cd-fg__card--1 { grid-column: 1 / span 4; transform: translateY(0); }
+.cd-fg__card--2 { grid-column: 5 / span 4; transform: translateY(48px); }
+.cd-fg__card--3 { grid-column: 9 / span 4; transform: translateY(96px); }
+
+.cd-fg__card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 1px 0 rgba(10,77,140,0.18),
+              0 12px 28px -10px rgba(26,37,47,0.18),
+              0 0 0 4px rgba(13,115,119,0.12);
+  border-color: var(--cd-grid-teal);
+}
+.cd-fg__card--2:hover { transform: translateY(42px); }
+.cd-fg__card--3:hover { transform: translateY(90px); }
+
+.cd-fg__card-id {
+  position: absolute;
+  top: 14px; left: 18px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  color: var(--cd-grid-teal);
+  text-transform: uppercase;
+}
+.cd-fg__card-dot {
+  position: absolute;
+  top: 18px; right: 18px;
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--cd-bridge-copper);
+}
+
+.cd-fg__icon {
+  display: block;
+  width: 60px; height: 60px;
+  margin: 4px 0 24px;
+  color: var(--cd-fiber-blue);
+}
+.cd-fg__icon svg { width: 100%; height: 100%; display: block; }
+
+.cd-fg__card-title {
+  font-family: var(--font-serif);
+  font-weight: 600;
+  font-size: 26px;
+  letter-spacing: -0.02em;
+  margin: 0 0 12px;
+  color: var(--cd-river-slate);
+  font-variation-settings: "opsz" 36, "SOFT" 30;
+}
+
+.cd-fg__card-body {
+  margin: 0;
+  font-size: 15px;
+  color: var(--cd-river-slate);
+  opacity: 0.82;
+  line-height: 1.6;
+}
+
+.cd-fg__more {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 22px;
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--cd-grid-teal);
+  text-decoration: underline;
+  text-underline-offset: 5px;
+  text-decoration-thickness: 1px;
+  text-decoration-color: var(--cd-bridge-copper);
+  letter-spacing: 0.02em;
+}
+.cd-fg__more::after { content: "→"; transition: transform 180ms; text-decoration: none; }
+.cd-fg__more:hover { text-decoration-color: var(--cd-grid-teal); color: var(--cd-fiber-blue); }
+.cd-fg__more:hover::after { transform: translateX(4px); }
+
+/* RESPONSIVE */
+@media (max-width: 960px) {
+  .cd-fg__grid { grid-template-columns: 1fr; gap: 18px; }
+  .cd-fg__card--1,
+  .cd-fg__card--2,
+  .cd-fg__card--3 {
+    grid-column: 1 / -1;
+    transform: translateY(0);
+  }
+  .cd-fg__card--1:hover,
+  .cd-fg__card--2:hover,
+  .cd-fg__card--3:hover { transform: translateY(-4px); }
+}

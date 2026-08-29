@@ -1,0 +1,233 @@
+/**
+ * @file cd-calendar-river.tailwind.css
+ * Vertical Tennessee River timeline (recipe 04).
+ * Visual reference: docs/mockups/gigcity/index.html (.cal-river).
+ */
+
+.cd-cal {
+  position: relative;
+  padding: 16px 0;
+}
+
+.cd-cal__intro p {
+  font-family: var(--font-sans);
+  font-size: 18px;
+  color: var(--cd-river-slate);
+  opacity: 0.85;
+  max-width: 56ch;
+  margin: 0 0 36px;
+  line-height: 1.55;
+}
+
+.cd-cal__river {
+  position: relative;
+  padding: 8px 0 8px 90px;
+}
+
+/* The river — teal stroke flowing down the left margin */
+.cd-cal__river::before {
+  content: "";
+  position: absolute;
+  left: 36px;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: linear-gradient(180deg, transparent 0%, var(--cd-grid-teal) 8%, var(--cd-grid-teal) 92%, transparent 100%);
+  opacity: 0.45;
+}
+
+/* Paired faint river line */
+.cd-cal__river::after {
+  content: "";
+  position: absolute;
+  left: 42px;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: linear-gradient(180deg, transparent 0%, var(--cd-fiber-blue) 8%, var(--cd-fiber-blue) 92%, transparent 100%);
+  opacity: 0.18;
+}
+
+.cd-cal__event {
+  position: relative;
+  display: grid;
+  grid-template-columns: 84px 1fr auto;
+  gap: 28px;
+  padding: 28px 32px;
+  border: 1px solid rgba(10,77,140,0.18);
+  border-radius: 6px;
+  background: #ffffff;
+  margin-bottom: 18px;
+  align-items: center;
+  transition: transform 240ms cubic-bezier(.2,.7,.3,1), border-color 240ms, box-shadow 240ms;
+}
+.cd-cal__event:hover {
+  transform: translateX(6px);
+  border-color: var(--cd-grid-teal);
+  box-shadow: 0 0 0 4px rgba(13,115,119,0.12);
+}
+
+/* Event node-dot on the river */
+.cd-cal__event::before {
+  content: "";
+  position: absolute;
+  left: -57px;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--cd-limestone);
+  border: 2px solid var(--cd-bridge-copper);
+  transform: translateY(-50%);
+  box-shadow: 0 0 0 4px #ffffff;
+  z-index: 1;
+}
+
+/* Connector tick from node to card */
+.cd-cal__event::after {
+  content: "";
+  position: absolute;
+  left: -38px;
+  top: 50%;
+  width: 32px;
+  height: 1px;
+  background: var(--cd-bridge-copper);
+  opacity: 0.5;
+  transform: translateY(-50%);
+}
+
+.cd-cal__event:hover::before {
+  background: var(--cd-bridge-copper);
+  box-shadow: 0 0 0 4px #ffffff, 0 0 12px var(--cd-bridge-copper);
+}
+
+.cd-cal__date {
+  font-family: var(--font-serif);
+  text-align: left;
+  padding-right: 20px;
+  border-right: 1px solid rgba(10,77,140,0.18);
+}
+.cd-cal__month {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  /* Small text on limestone — use the AA-compliant deep variant. */
+  color: var(--cd-bridge-copper-deep);
+  display: block;
+  margin-bottom: 2px;
+  font-weight: 500;
+}
+.cd-cal__day {
+  font-size: 56px;
+  line-height: 0.9;
+  color: var(--cd-fiber-blue);
+  letter-spacing: -0.04em;
+  font-weight: 600;
+  font-variation-settings: "opsz" 56, "SOFT" 30;
+  font-variant-numeric: tabular-nums;
+  display: block;
+}
+.cd-cal__weekday {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  text-transform: uppercase;
+  color: var(--cd-grid-teal);
+  letter-spacing: 0.14em;
+  display: block;
+  margin-top: 6px;
+}
+
+.cd-cal__title {
+  font-family: var(--font-serif);
+  font-weight: 600;
+  font-size: 22px;
+  margin: 0 0 8px;
+  letter-spacing: -0.018em;
+  color: var(--cd-river-slate);
+  font-variation-settings: "opsz" 32, "SOFT" 30;
+}
+/* The <a> inside .cd-cal__title — make it read as a link. Without
+   these, the title looks like a plain heading because Tailwind's
+   global "text-decoration: none" reset hides the underline and the
+   color inherits from the H4. Per the May 13 calendar polish. */
+.cd-cal__title a {
+  color: var(--cd-fiber-blue);
+  text-decoration: underline;
+  text-decoration-color: var(--cd-bridge-copper);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  transition: color 160ms, text-decoration-color 160ms;
+}
+.cd-cal__title a:hover,
+.cd-cal__title a:focus {
+  color: var(--cd-grid-teal);
+  text-decoration-color: var(--cd-grid-teal);
+  text-decoration-thickness: 2px;
+}
+.cd-cal__title a:focus-visible {
+  outline: 2px solid var(--cd-grid-teal);
+  outline-offset: 4px;
+  border-radius: 2px;
+}
+.cd-cal__who {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  color: var(--cd-river-slate);
+  opacity: 0.82;
+}
+.cd-cal__src {
+  display: inline-block;
+  padding: 2px 8px;
+  border: 1px solid var(--cd-grid-teal);
+  margin-right: 10px;
+  color: var(--cd-grid-teal);
+  text-transform: uppercase;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  border-radius: 3px;
+  font-family: var(--font-mono);
+  font-weight: 600;
+}
+
+.cd-cal__time {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--cd-river-slate);
+  text-align: right;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.cd-cal__place {
+  color: var(--cd-grid-teal);
+  display: block;
+  font-size: 11px;
+  margin-top: 6px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+/* RESPONSIVE */
+@media (max-width: 640px) {
+  .cd-cal__river { padding-left: 60px; }
+  .cd-cal__river::before { left: 20px; }
+  .cd-cal__river::after { left: 26px; }
+  .cd-cal__event {
+    grid-template-columns: 64px 1fr;
+    padding: 20px 18px;
+    gap: 16px;
+  }
+  .cd-cal__event::before { left: -45px; }
+  .cd-cal__event::after { left: -28px; width: 22px; }
+  .cd-cal__date { padding-right: 12px; }
+  .cd-cal__day { font-size: 36px; }
+  .cd-cal__title { font-size: 18px; }
+  .cd-cal__time {
+    grid-column: 1 / -1;
+    text-align: left;
+    padding-top: 10px;
+    border-top: 1px dashed rgba(10,77,140,0.18);
+    margin-top: 8px;
+  }
+  .cd-cal__place { display: inline-block; margin-left: 12px; margin-top: 0; }
+}

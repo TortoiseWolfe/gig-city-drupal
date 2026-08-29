@@ -1,0 +1,41 @@
+{#
+/**
+ * @file
+ * cd-social-links — footer icon strip to the co-op's social profiles (#63).
+ * Each platform is rendered only when its URL prop is set, so the strip
+ * self-trims to the accounts that exist. Icons come from the shared Phosphor
+ * `icon` component (brand logos: facebook-logo / linkedin-logo / mastodon-logo;
+ * newspaper stands in for Substack — Phosphor has no Substack logo). Styling
+ * mirrors templates/navigation/menu--social.html.twig so it matches the theme.
+ * URLs pass through cd_safe_href (strips javascript:/data: etc). Keep the
+ * JSON-LD Organization.sameAs[] in layout/html.html.twig in sync with these.
+ */
+#}
+{% set links = [
+  { url: facebook_url, label: 'Facebook', icon: 'facebook-logo' },
+  { url: linkedin_url, label: 'LinkedIn', icon: 'linkedin-logo' },
+  { url: mastodon_url, label: 'Mastodon', icon: 'mastodon-logo' },
+  { url: substack_url, label: 'Substack', icon: 'newspaper' },
+]|filter(l => l.url is not empty) %}
+{% if links is not empty %}
+  <div class="cd-social">
+    {% if heading %}
+      <div class="cd-social__heading">{{ heading|cd_inline_html }}</div>
+    {% endif %}
+    <ul class="social-menu flex flex-row gap-4 list-none p-0">
+      {% for link in links %}
+        <li class="social-menu--item">
+          <a
+            href="{{ link.url|cd_safe_href }}"
+            aria-label="Follow us on {{ link.label }}"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="social-menu--icon align-center flex aspect-square opacity-60 hover:opacity-100"
+          >
+            {{ include('@byte_theme/components/icon/icon.twig', { icon: link.icon, icon_size: 'small' }, with_context: false) }}
+          </a>
+        </li>
+      {% endfor %}
+    </ul>
+  </div>
+{% endif %}

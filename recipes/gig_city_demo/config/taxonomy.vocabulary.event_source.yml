@@ -1,0 +1,8 @@
+langcode: en
+status: true
+dependencies: {  }
+name: 'Event source'
+vid: event_source
+description: 'Which calendar an event came from (Authored, external feed name, etc.).'
+weight: 0
+new_revision: false

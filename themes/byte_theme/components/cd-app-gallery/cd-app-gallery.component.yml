@@ -1,0 +1,172 @@
+"$schema": "https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json"
+name: CD App Gallery
+group: example.org
+status: stable
+description: |
+  A responsive gallery of the standard apps the co-op offers (Cryptpad,
+  Discourse, Drupal, Email lists, Mastodon, Nextcloud, …). Each card shows
+  the app name + a one-line description and links to its section on the
+  /apps detail page. A trailing "coming soon" note closes the grid.
+  Up to 6 app slots (a1–a6); only slots with a name set render. (#75)
+props:
+  type: object
+  required:
+    - heading
+  properties:
+    eyebrow:
+      type: string
+      title: Eyebrow
+      default: "Section 04b · Apps"
+      examples:
+        - "Section 04b · Apps"
+    heading:
+      type: string
+      title: Heading (HTML allowed)
+      default: "Standard apps, member-owned"
+      examples:
+        - "Standard apps, member-owned"
+    intro:
+      type: string
+      title: Intro paragraph (optional)
+      default: ""
+      examples:
+        - "Tools the co-op runs for members — yours to use, no surveillance, no lock-in."
+    anchor_id:
+      type: string
+      title: Anchor id (optional)
+      default: ""
+      examples:
+        - "apps"
+    coming_soon:
+      type: string
+      title: Trailing "coming soon" note (optional)
+      default: ""
+      examples:
+        - "Others coming soon based on your needs!"
+    # App slots 1–6
+    a1_name:
+      type: string
+      title: App 1 — name
+      default: ""
+      examples: ["Cryptpad"]
+    a1_desc:
+      type: string
+      title: App 1 — one-line description
+      default: ""
+      examples: ["Real-time collaborative docs, encrypted end-to-end."]
+    a1_href:
+      type: string
+      title: App 1 — link href
+      default: ""
+      examples: ["/apps#cryptpad"]
+    a1_icon:
+      type: string
+      title: 'App 1 — icon (Phosphor icon name, optional)'
+      description: 'Optional icon from https://phosphoricons.com (e.g. "cloud", "chat-circle", "database").'
+      default: ""
+      examples: ["cloud"]
+    a2_name:
+      type: string
+      title: App 2 — name
+      default: ""
+      examples: ["Discourse"]
+    a2_desc:
+      type: string
+      title: App 2 — one-line description
+      default: ""
+      examples: ["Community discussion forums."]
+    a2_href:
+      type: string
+      title: App 2 — link href
+      default: ""
+      examples: ["/apps#discourse"]
+    a2_icon:
+      type: string
+      title: 'App 2 — icon (Phosphor icon name, optional)'
+      description: 'Optional icon from https://phosphoricons.com (e.g. "cloud", "chat-circle", "database").'
+      default: ""
+      examples: ["cloud"]
+    a3_name:
+      type: string
+      title: App 3 — name
+      default: ""
+      examples: ["Drupal"]
+    a3_desc:
+      type: string
+      title: App 3 — one-line description
+      default: ""
+      examples: ["Websites and content management."]
+    a3_href:
+      type: string
+      title: App 3 — link href
+      default: ""
+      examples: ["/apps#drupal"]
+    a3_icon:
+      type: string
+      title: 'App 3 — icon (Phosphor icon name, optional)'
+      description: 'Optional icon from https://phosphoricons.com (e.g. "cloud", "chat-circle", "database").'
+      default: ""
+      examples: ["cloud"]
+    a4_name:
+      type: string
+      title: App 4 — name
+      default: ""
+      examples: ["Email lists"]
+    a4_desc:
+      type: string
+      title: App 4 — one-line description
+      default: ""
+      examples: ["Group mailing lists and announcements."]
+    a4_href:
+      type: string
+      title: App 4 — link href
+      default: ""
+      examples: ["/apps#email-lists"]
+    a4_icon:
+      type: string
+      title: 'App 4 — icon (Phosphor icon name, optional)'
+      description: 'Optional icon from https://phosphoricons.com (e.g. "cloud", "chat-circle", "database").'
+      default: ""
+      examples: ["cloud"]
+    a5_name:
+      type: string
+      title: App 5 — name
+      default: ""
+      examples: ["Mastodon"]
+    a5_desc:
+      type: string
+      title: App 5 — one-line description
+      default: ""
+      examples: ["Federated social networking."]
+    a5_href:
+      type: string
+      title: App 5 — link href
+      default: ""
+      examples: ["/apps#mastodon"]
+    a5_icon:
+      type: string
+      title: 'App 5 — icon (Phosphor icon name, optional)'
+      description: 'Optional icon from https://phosphoricons.com (e.g. "cloud", "chat-circle", "database").'
+      default: ""
+      examples: ["cloud"]
+    a6_name:
+      type: string
+      title: App 6 — name
+      default: ""
+      examples: ["Nextcloud"]
+    a6_desc:
+      type: string
+      title: App 6 — one-line description
+      default: ""
+      examples: ["Files, calendar, contacts — your own cloud."]
+    a6_href:
+      type: string
+      title: App 6 — link href
+      default: ""
+      examples: ["/apps#nextcloud"]
+    a6_icon:
+      type: string
+      title: 'App 6 — icon (Phosphor icon name, optional)'
+      description: 'Optional icon from https://phosphoricons.com (e.g. "cloud", "chat-circle", "database").'
+      default: ""
+      examples: ["cloud"]

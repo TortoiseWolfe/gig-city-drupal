@@ -1,0 +1,8 @@
+name: 'example.org Event iCalendar Export'
+type: module
+description: 'Exposes /events/ics (subscription feed of all current + future events) and /events/{node}/ics (per-event download). Implements #44 from the client''s May 4 calendar-overhaul ask.'
+core_version_requirement: ^11
+package: Custom
+dependencies:
+  - drupal:node
+  - drupal:smart_date

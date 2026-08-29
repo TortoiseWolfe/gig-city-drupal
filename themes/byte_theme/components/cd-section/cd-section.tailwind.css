@@ -1,0 +1,144 @@
+/**
+ * @file cd-section.tailwind.css
+ * Themed text section for homepage middle band (recipe 07a).
+ */
+
+.cd-section {
+  position: relative;
+  padding: 64px 0;
+  /* Anchor offset now governed globally by html { scroll-padding-top } +
+     js/anchor-offset.js (#212) — a per-component 80px was smaller than the real
+     sticky-nav height and mis-landed jumps. */
+}
+
+.cd-section--wide  { padding: 80px 0; }
+/* Wide variant also widens the reading column to ~80% of the content container
+   (#213, the client "can the width of CD Prose be ~80% screen width?").
+   The default body caps at 64ch for readability; `variant: wide` opts into the
+   fuller width. Capped at 1100px so it stays sane on very wide monitors. */
+.cd-section--wide .cd-section__body,
+.cd-section--wide .cd-section__intro {
+  max-width: min(80%, 1100px);
+}
+
+/* Percent-width knob (#215-followup, the client "could it just be Percent
+   Width?"). cd-prose emits .cd-section--w<N>; each sets the body + intro reading
+   column to N% of the container, capped at 1100px so it stays sane on very wide
+   monitors. Independent of the wide/accent variant. */
+.cd-section--w50 .cd-section__body,  .cd-section--w50 .cd-section__intro  { max-width: min(50%, 1100px); }
+.cd-section--w60 .cd-section__body,  .cd-section--w60 .cd-section__intro  { max-width: min(60%, 1100px); }
+.cd-section--w70 .cd-section__body,  .cd-section--w70 .cd-section__intro  { max-width: min(70%, 1100px); }
+.cd-section--w80 .cd-section__body,  .cd-section--w80 .cd-section__intro  { max-width: min(80%, 1100px); }
+.cd-section--w90 .cd-section__body,  .cd-section--w90 .cd-section__intro  { max-width: min(90%, 1100px); }
+.cd-section--w100 .cd-section__body, .cd-section--w100 .cd-section__intro { max-width: 100%; }
+.cd-section--accent {
+  padding: 64px 36px;
+  background: rgba(13, 115, 119, 0.04);
+  border: 1px solid rgba(10, 77, 140, 0.12);
+  border-radius: 6px;
+}
+
+.cd-section__eyebrow {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--cd-grid-teal);
+  margin: 0 auto 14px;
+  max-width: 64ch;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.cd-section__eyebrow::before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--cd-bridge-copper);
+  flex-shrink: 0;
+}
+
+.cd-section__heading {
+  font-family: var(--font-serif);
+  font-weight: 500;
+  font-size: clamp(32px, 3.6vw, 52px);
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+  margin: 0 auto 18px;
+  color: var(--cd-river-slate);
+  font-variation-settings: "opsz" 96, "SOFT" 30;
+  font-feature-settings: "ss01", "liga";
+  max-width: 22ch;
+}
+.cd-section__heading em {
+  font-style: italic;
+  font-weight: 400;
+  color: var(--cd-grid-teal);
+  font-variation-settings: "opsz" 96, "SOFT" 60;
+}
+
+.cd-section__intro {
+  max-width: 56ch;
+  font-size: 19px;
+  line-height: 1.55;
+  color: var(--cd-river-slate);
+  opacity: 0.85;
+  margin: 0 auto 28px;
+}
+
+.cd-section__body {
+  max-width: 64ch;
+  margin-inline: auto;
+  font-family: var(--font-sans);
+  font-size: 17px;
+  line-height: 1.6;
+  color: var(--cd-river-slate);
+}
+.cd-section__body p { margin: 0 0 16px; }
+.cd-section__body p:last-child { margin-bottom: 0; }
+.cd-section__body a {
+  color: var(--cd-grid-teal);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-thickness: 1px;
+  text-decoration-color: var(--cd-bridge-copper);
+  transition: color 160ms;
+}
+.cd-section__body a:hover {
+  color: var(--cd-fiber-blue);
+  text-decoration-color: var(--cd-grid-teal);
+}
+.cd-section__body strong,
+.cd-section__body b {
+  color: var(--cd-fiber-blue);
+  font-weight: 600;
+}
+
+/* Section dividers — thin Bridge Copper rule with a copper node-dot,
+   between consecutive .cd-section blocks (not before the first). */
+.cd-section + .cd-section {
+  border-top: 1px solid rgba(10, 77, 140, 0.18);
+  margin-top: 0;
+  padding-top: 80px;
+  position: relative;
+}
+.cd-section + .cd-section::before {
+  content: "";
+  position: absolute;
+  top: -5px;
+  left: 50%;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--cd-bridge-copper);
+  border: 2px solid var(--cd-limestone);
+  transform: translateX(-50%);
+  box-shadow: 0 0 0 4px var(--cd-limestone);
+}
+
+@media (max-width: 640px) {
+  .cd-section { padding: 48px 0; }
+  .cd-section + .cd-section { padding-top: 64px; }
+}

@@ -1,0 +1,93 @@
+"$schema": "https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json"
+name: CD Stat Billboard
+group: example.org
+status: stable
+description: |
+  Editorial-scale numerical billboard with a Fraunces-italic claim,
+  body copy, and three flanking statistic columns. Reusable for any
+  single-number factual claim.
+  Recipe 03 of docs/RECIPE-NN-*.md series.
+props:
+  type: object
+  required:
+    - num
+    - num_unit
+    - meta
+    - claim
+    - body
+  properties:
+    num:
+      type: string
+      title: Headline number
+      description: The big editorial number (Fraunces 360px). HTML allowed.
+      default: "0"
+      examples:
+        - "0"
+    num_unit:
+      type: string
+      title: Unit superscript
+      description: Small mono unit shown as <sup>.
+      default: "%"
+      examples:
+        - "%"
+    meta:
+      type: string
+      title: Eyebrow label
+      default: "Fact 01"
+      examples:
+        - "Fact 01"
+    claim:
+      type: string
+      title: Editorial claim (HTML allowed)
+      description: |
+        Wrap an emphasized phrase in <em>…</em> for italic Signal-Green
+        treatment. Fraunces serif italic, ~32px.
+      default: "Replace with your <em>headline claim</em>."
+      examples:
+        - "Replace with your <em>headline claim</em>."
+    body:
+      type: string
+      title: Supporting body paragraph
+      default: "Replace with the supporting paragraph that contextualizes the number above."
+      examples:
+        - "Replace with the supporting paragraph that contextualizes the number above."
+    stat1_num:
+      type: string
+      title: Stat 1 — number
+      default: "0"
+      examples:
+        - "0"
+    stat1_unit:
+      type: string
+      title: Stat 1 — unit
+      default: ""
+      examples:
+        - "%"
+    stat1_label:
+      type: string
+      title: Stat 1 — label (HTML allowed)
+      default: "Stat one<br/>label"
+    stat2_num:
+      type: string
+      title: Stat 2 — number
+      default: "0"
+    stat2_unit:
+      type: string
+      title: Stat 2 — unit
+      default: ""
+    stat2_label:
+      type: string
+      title: Stat 2 — label (HTML allowed)
+      default: "Stat two<br/>label"
+    stat3_num:
+      type: string
+      title: Stat 3 — number
+      default: "0"
+    stat3_unit:
+      type: string
+      title: Stat 3 — unit
+      default: ""
+    stat3_label:
+      type: string
+      title: Stat 3 — label (HTML allowed)
+      default: "Stat three<br/>label"

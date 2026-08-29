@@ -1,0 +1,23 @@
+{#
+/**
+ * @file
+ * cd-section — themed text section for the homepage middle band.
+ * Recipe 07a. Visual reference: docs/mockups/gigcity/index.html.
+ *
+ * The `level` prop controls the heading element (h1–h6). Defaults to
+ * h2 to match the historical homepage usage. Pages that need to be
+ * the top of the document outline (e.g. /blog list page, /search)
+ * should set level=1.
+ */
+#}
+{% set heading_level = (level ?? 2) in [1, 2, 3, 4, 5, 6] ? (level ?? 2) : 2 %}
+<section class="cd-section cd-section--{{ variant|default('default') }}"{% if anchor_id %} id="{{ anchor_id }}"{% endif %}>
+  {% if eyebrow %}
+    <div class="cd-section__eyebrow">{{ eyebrow }}</div>
+  {% endif %}
+  <h{{ heading_level }} class="cd-section__heading">{{ heading|cd_inline_html }}</h{{ heading_level }}>
+  {% if intro %}
+    <p class="cd-section__intro">{{ intro }}</p>
+  {% endif %}
+  <div class="cd-section__body">{{ body|cd_text_html }}</div>
+</section>

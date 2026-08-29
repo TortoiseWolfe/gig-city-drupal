@@ -1,0 +1,115 @@
+/**
+ * @file cd-footer-skin.tailwind.css
+ * Recipe 06 — paint the existing Byte footer in Gig City colors and
+ * stamp the Lookout Mountain ridgeline above it. CSS-only — no SDC
+ * modification, no Twig override. Hooks into the .site-footer class
+ * Byte already emits, plus .region-footer (wrapper) for the dark
+ * background extension.
+ *
+ * Visual reference: docs/mockups/gigcity/index.html (.footer).
+ */
+
+/* The full-width region wrapper goes Deep Current */
+.region-footer {
+  background-color: var(--cd-deep-current);
+  color: var(--cd-mountain-fog);
+  position: relative;
+  /* Mountain ridgeline at the top edge — Lookout Mountain profile:
+     gentle rise on left, long flat plateau, abrupt sandstone cliff drop
+     on the right (east face), then valley floor. Fill = Deep Current
+     so the silhouette punches into the page above it. */
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1280 56' preserveAspectRatio='none'><path d='M0,56 L0,42 L60,38 L120,30 L180,36 L240,28 L300,32 L360,18 L420,12 L500,10 L580,10 L660,10 L740,10 L820,10 L900,12 L920,16 L940,28 L955,38 L965,46 L1000,44 L1080,40 L1160,42 L1220,38 L1280,36 L1280,56 Z' fill='%231A252F'/></svg>");
+  background-repeat: no-repeat;
+  background-position: top center;
+  background-size: 100% 56px;
+  padding-top: 56px;  /* push real content below the ridgeline */
+}
+
+/* Ridgeline highlight + cliff-face stripe — drawn in pseudo-elements
+   so they layer on top of the silhouette. */
+.region-footer::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 56px;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1280 56' preserveAspectRatio='none'><path d='M0,42 L60,38 L120,30 L180,36 L240,28 L300,32 L360,18 L420,12 L500,10 L580,10 L660,10 L740,10 L820,10 L900,12 L920,16 L940,28 L955,38 L965,46 L1000,44 L1080,40 L1160,42 L1220,38 L1280,36' fill='none' stroke='%237AB648' stroke-width='1.2' opacity='0.5'/><path d='M900,12 L920,16 L940,28 L955,38 L965,46' fill='none' stroke='%23B87333' stroke-width='1.5' opacity='0.6'/></svg>");
+  background-repeat: no-repeat;
+  background-position: top center;
+  background-size: 100% 56px;
+}
+
+/* The site-footer container inside the region — typography overrides */
+.region-footer .site-footer { color: var(--cd-mountain-fog); }
+.region-footer .site-footer a {
+  color: var(--cd-mountain-fog);
+  opacity: 0.85;
+  transition: all 140ms ease;
+}
+.region-footer .site-footer a:hover {
+  color: var(--cd-signal-green);
+  opacity: 1;
+}
+.region-footer .site-footer h1,
+.region-footer .site-footer h2,
+.region-footer .site-footer h3,
+.region-footer .site-footer h4,
+.region-footer .site-footer h5 {
+  color: var(--cd-mountain-fog);
+}
+.region-footer .site-footer h5,
+.region-footer .site-footer h4 {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--cd-signal-green);
+  font-weight: 500;
+}
+.region-footer .site-footer p,
+.region-footer .site-footer li,
+.region-footer .site-footer label {
+  color: var(--cd-mountain-fog);
+  opacity: 0.85;
+}
+
+/* Borders / dividers inside the footer */
+.region-footer .site-footer [class*="border-"] {
+  border-color: rgba(236, 240, 241, 0.15) !important;
+}
+
+/* Newsletter input → translucent on dark */
+.region-footer .site-footer input[type="email"],
+.region-footer .site-footer input[type="text"] {
+  background: rgba(255, 255, 255, 0.04);
+  border-color: rgba(236, 240, 241, 0.25);
+  color: var(--cd-mountain-fog);
+}
+.region-footer .site-footer input::placeholder {
+  color: var(--cd-mountain-fog);
+  opacity: 0.45;
+}
+.region-footer .site-footer button[type="submit"] {
+  background: var(--cd-bridge-copper);
+  color: #fff;
+  border-color: var(--cd-bridge-copper);
+}
+.region-footer .site-footer button[type="submit"]:hover {
+  background: var(--cd-signal-green);
+  border-color: var(--cd-signal-green);
+}
+
+/* Logo: the site uses one logo.png for both header (light bg) and footer
+   (Deep Current dark bg). Its dark "Gig City / Digital / Cooperative"
+   text disappears against the footer background. Invert the PNG just in
+   this region so the dark text becomes light. The green roof/mountain
+   icon also inverts to a soft pink — acceptable trade-off vs shipping a
+   second logo asset. If a dedicated dark-mode logo arrives later (the client
+   has been asked to resend his attached artwork), swap to image-set or a
+   second <img> via twig override. */
+.region-footer .branding img {
+  /* Tailwind v4 strips the arg from `invert(1)`, so use `invert(100%)` —
+     it leaves percent-arg invocations alone. Same visual result. */
+  filter: brightness(0) invert(100%);
+}
+

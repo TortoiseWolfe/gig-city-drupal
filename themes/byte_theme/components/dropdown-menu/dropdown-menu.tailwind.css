@@ -1,0 +1,31 @@
+@layer components {
+  .menu-dropdown-parent {
+    @apply relative;
+  }
+
+  .menu-dropdown {
+    @apply hidden flex-col absolute top-full left-0 min-w-60 p-2 m-0
+           list-none bg-card border border-border rounded-lg
+           shadow-lg z-[100] gap-0.5;
+  }
+
+  .menu-dropdown-parent:hover > .menu-dropdown,
+  .menu-dropdown-parent:focus-within > .menu-dropdown {
+    @apply flex;
+  }
+
+  .menu-dropdown li {
+    @apply list-none m-0 p-0;
+  }
+
+  .menu-dropdown a {
+    @apply block px-3 py-2 rounded-md text-foreground no-underline
+           text-sm font-medium whitespace-nowrap;
+    transition: background 0.15s;
+  }
+
+  .menu-dropdown a:hover,
+  .menu-dropdown a:focus {
+    @apply bg-primary text-foreground;
+  }
+}

@@ -1,0 +1,73 @@
+<?php
+
+/**
+ * @file
+ * Byte Menu module — Twig helpers + admin guidance.
+ *
+ * Twig functions/filters are registered as services in
+ * byte_menu.services.yml. This file adds procedural hooks.
+ */
+
+use Drupal\Core\Asset\AttachedAssetsInterface;
+
+/**
+ * Implements hook_js_settings_alter().
+ *
+ * Labels the calendar's listWeek toolbar button "Agenda" (#92, the client's
+ * Jun 9 "View as agenda"). FullCalendar's stock label for list views
+ * is "list", and fullcalendar_view exposes no button-text setting —
+ * its style plugin serializes the whole FullCalendar config into
+ * drupalSettings.fullCalendarView[*].calendar_options as a JSON
+ * string, which the module's JS feeds straight to
+ * `new FullCalendar.Calendar()`. Decoding that JSON and setting
+ * views.listWeek.buttonText is the documented FullCalendar way to
+ * relabel a per-view button, and altering it here (not in JS) keeps
+ * the change server-side and theme-independent.
+ */
+function byte_menu_js_settings_alter(array &$settings, AttachedAssetsInterface $assets) {
+  if (empty($settings['fullCalendarView']) || !is_array($settings['fullCalendarView'])) {
+    return;
+  }
+  foreach ($settings['fullCalendarView'] as &$view_settings) {
+    if (empty($view_settings['calendar_options']) || !is_string($view_settings['calendar_options'])) {
+      continue;
+    }
+    $options = json_decode($view_settings['calendar_options'], TRUE);
+    if (!is_array($options)) {
+      continue;
+    }
+    $options['views']['listWeek']['buttonText'] = (string) t('Agenda');
+    $view_settings['calendar_options'] = json_encode($options, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+  }
+  unset($view_settings);
+}
+
+/**
+ * Implements hook_page_top().
+ *
+ * Prepends a plain-language intro to the Feeds admin page
+ * (/admin/content/feed) so a non-developer admin understands that
+ * "Feeds" are the calendars powering the Events page, and how to add one.
+ *
+ * Why hook_page_top and not hook_help: this Drupal CMS install does NOT
+ * enable the core `help` module, and the Gin admin theme places no Help
+ * block — so hook_help() never renders. hook_page_top injects the markup
+ * into the page's top region directly, independent of the help module or
+ * admin theme, and is gated to the feeds list route only (no sitewide
+ * blast radius). The route for /admin/content/feed is `feeds.admin`
+ * (NOT `entity.feeds_feed.collection` — Feeds registers a custom route).
+ * Part of the calendar-feed admin UX (#60 Ask 4 discoverability).
+ */
+function byte_menu_page_top(array &$page) {
+  $route = \Drupal::routeMatch()->getRouteName();
+  if ($route === 'feeds.admin') {
+    $page['byte_menu_feeds_help'] = [
+      '#type' => 'container',
+      '#weight' => -1000,
+      '#attributes' => ['class' => ['cd-feeds-help', 'messages', 'messages--status']],
+      'intro' => [
+        '#markup' => t('These are the calendars feeding your <a href=":calendar">Events</a> page. Click <strong>Add feed</strong> → <strong>iCal Calendar</strong> to subscribe to a new .ics URL (Google Calendar, Meetup, Outlook, Eventbrite, etc.). New events appear within 12 hours; open a feed and click <strong>Import</strong> to pull them now.', [':calendar' => '/calendar']),
+      ],
+    ];
+  }
+}

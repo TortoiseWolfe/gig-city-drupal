@@ -1,0 +1,40 @@
+# Feed add/edit form for the ical_calendar feed type (#229 — fix the Save button).
+#
+# The Feeds default form display exposes an "Authored by" (uid) field as an
+# entity_reference_autocomplete. That widget requires the exact "Name (uid)"
+# format; when a content editor submits anything else (a retyped name, a bare
+# username, or an autocomplete widget that didn't fully hydrate) the save fails
+# validation with "There are no users matching …" — an easy-to-miss error that
+# makes the Save button appear to do nothing. Reproduced on prod 2026-07-11.
+#
+# Editors never need to set feed authorship, so hide uid + created here. The feed
+# still gets an author automatically (the current user, via the entity default),
+# and Save works cleanly. Verified: with these hidden, Add feed → paste .ics URL
+# → Save creates the feed and Import pulls events, no error.
+langcode: en
+status: true
+dependencies:
+  config:
+    - feeds.feed_type.ical_calendar
+id: feeds_feed.ical_calendar.default
+targetEntityType: feeds_feed
+bundle: ical_calendar
+mode: default
+content:
+  periodic_import:
+    type: options_select
+    weight: 0
+    region: content
+    settings: {  }
+    third_party_settings: {  }
+  title:
+    type: string_textfield
+    weight: -5
+    region: content
+    settings:
+      size: 60
+      placeholder: ''
+    third_party_settings: {  }
+hidden:
+  created: true
+  uid: true

@@ -1,0 +1,18 @@
+<!--
+  Drupal water drop — the Druplicon shape, simplified.
+  Used for: Basic Drupal workshop.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none"
+     stroke="currentColor" stroke-width="1.6"
+     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <!-- Water-drop silhouette (the Druplicon outline) -->
+  <path d="M32 6 C 32 6, 14 24, 14 38 A 18 18 0 1 0 50 38 C 50 24, 32 6, 32 6 Z"
+        stroke-width="1.8"/>
+  <!-- Inner highlight curve -->
+  <path d="M22 38 C 22 28, 26 22, 32 16" stroke-width="1.2" opacity="0.6"/>
+  <!-- Small reflection dot (Drupal's iconic gleam) -->
+  <circle cx="24" cy="34" r="2" fill="#7AB648" stroke="none"/>
+  <circle cx="24" cy="34" r="3.5" fill="none" stroke="#7AB648" opacity="0.4"/>
+  <!-- Ripple at the base -->
+  <path d="M14 56 Q 32 52 50 56" stroke-width="1" opacity="0.45"/>
+</svg>

@@ -1,0 +1,25 @@
+<!--
+  Lookout Mountain — flat-topped sandstone escarpment with east-face cliff.
+  The defining geographic landmark south of the city.
+  Used for: Calendar (events across the ecosystem viewable from above),
+  page section dividers, contact sections.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none"
+     stroke="currentColor" stroke-width="1.6"
+     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <!-- Flat plateau with east-face cliff drop -->
+  <path d="M2 38 L8 36 L16 32 L24 28
+           L32 26 L40 26 L46 27
+           L48 30 L50 36 L52 44 L54 50
+           L62 50"
+        stroke-width="1.8"/>
+  <!-- Cliff-face accent (east face is a sheer drop) -->
+  <path d="M46 27 L48 30 L50 36 L52 44 L54 50"
+        stroke="#B87333" stroke-width="1.8"/>
+  <!-- River below the bluff -->
+  <path d="M0 56 Q16 54 32 56 T64 56" stroke-width="1" opacity="0.5"/>
+  <path d="M0 58 Q16 56 32 58 T64 58" stroke-width="1" opacity="0.3"/>
+  <!-- Star (Point Park / observation overlook) -->
+  <circle cx="38" cy="22" r="2" fill="#7AB648" stroke="none"/>
+  <circle cx="38" cy="22" r="4" fill="none" stroke="#7AB648" opacity="0.4"/>
+</svg>

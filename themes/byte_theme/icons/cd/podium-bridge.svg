@@ -1,0 +1,33 @@
+<!--
+  Tech for Leaders — speaker silhouette behind a podium, atop a small
+  Walnut Street truss span. The leadership lectern + the bridge they
+  build over (community).
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none"
+     stroke="currentColor" stroke-width="1.6"
+     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <!-- Speaker head + shoulders -->
+  <circle cx="32" cy="14" r="5"/>
+  <path d="M22 32 C 22 24, 27 22, 32 22 C 37 22, 42 24, 42 32"/>
+  <!-- Podium front -->
+  <path d="M20 32 L20 50 L44 50 L44 32 Z"/>
+  <!-- Podium top edge / lectern -->
+  <line x1="18" y1="32" x2="46" y2="32" stroke-width="1.8"/>
+  <!-- Microphone arm -->
+  <line x1="34" y1="32" x2="38" y2="26"/>
+  <circle cx="38" cy="26" r="1.5" fill="#B87333" stroke="none"/>
+  <!-- Bridge truss span beneath the podium -->
+  <g opacity="0.55" stroke-linecap="square" stroke-linejoin="miter">
+    <line x1="6" y1="54" x2="58" y2="54"/>
+    <line x1="6" y1="60" x2="58" y2="60"/>
+    <line x1="6" y1="54" x2="6" y2="60"/>
+    <line x1="58" y1="54" x2="58" y2="60"/>
+    <line x1="20" y1="54" x2="20" y2="60"/>
+    <line x1="32" y1="54" x2="32" y2="60"/>
+    <line x1="44" y1="54" x2="44" y2="60"/>
+    <path d="M6 60 L20 54 L32 60 L44 54 L58 60"/>
+  </g>
+  <!-- Sound waves from mic -->
+  <path d="M40 22 A 4 4 0 0 1 44 26" stroke="#7AB648" opacity="0.7"/>
+  <path d="M42 18 A 8 8 0 0 1 50 26" stroke="#7AB648" opacity="0.4"/>
+</svg>

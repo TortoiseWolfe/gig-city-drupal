@@ -1,0 +1,314 @@
+/**
+ * Event detail page (/calendar/<slug>) — editorial river-themed layout.
+ *
+ * Pattern matches the cd-calendar-river homepage block: outsized
+ * Fraunces-serif date plate with copper-bordered node-dot motif on
+ * the left, title + source pill + body + CTA cluster on the right.
+ *
+ * Aesthetic: gig-poster confidence. The page should feel like a
+ * curated event card, not a Drupal node admin preview.
+ */
+
+.cd-event {
+  --cd-event-radius: 1rem;
+  --cd-event-pad-y: 2.25rem;
+  --cd-event-pad-x: 1.75rem;
+  display: block;
+  max-width: 56rem;
+  margin: 2rem auto 3.5rem;
+  padding: 0;
+  background: white;
+  border: 1px solid color-mix(in oklab, var(--cd-fiber-blue) 18%, white);
+  border-radius: var(--cd-event-radius);
+  box-shadow:
+    0 24px 60px -32px color-mix(in oklab, var(--cd-river-slate) 50%, transparent),
+    0 4px 12px -6px color-mix(in oklab, var(--cd-river-slate) 30%, transparent);
+  overflow: hidden;
+  position: relative;
+}
+
+/* Copper accent rule echoing cd-calendar-river's connector tick. */
+.cd-event::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 4px;
+  width: 100%;
+  background: linear-gradient(
+    90deg,
+    var(--cd-bridge-copper) 0,
+    var(--cd-bridge-copper) 40%,
+    color-mix(in oklab, var(--cd-bridge-copper) 60%, var(--cd-fiber-blue)) 70%,
+    var(--cd-fiber-blue) 100%
+  );
+}
+
+/* --- Hero ----------------------------------------------------------------- */
+
+.cd-event__hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+  padding: var(--cd-event-pad-y) var(--cd-event-pad-x) 1.25rem;
+}
+
+@media (min-width: 640px) {
+  .cd-event__hero {
+    grid-template-columns: 8.5rem minmax(0, 1fr);
+    gap: 2rem;
+  }
+}
+
+/* --- Date plate ----------------------------------------------------------- */
+
+.cd-event__date-plate {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem 0.5rem 1.25rem;
+  text-align: center;
+  background: var(--cd-limestone);
+  border: 1px solid color-mix(in oklab, var(--cd-bridge-copper) 50%, white);
+  border-radius: 0.75rem;
+  position: relative;
+  /* River node-dot motif — same as cd-calendar-river::before */
+  isolation: isolate;
+}
+
+.cd-event__date-plate::before {
+  content: "";
+  position: absolute;
+  top: 0.55rem;
+  right: 0.55rem;
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 999px;
+  background: var(--cd-bridge-copper);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--cd-bridge-copper) 30%, transparent);
+}
+
+.cd-event__date-month {
+  font-family: var(--font-mono, "JetBrains Mono", monospace);
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  color: var(--cd-bridge-copper-deep, var(--cd-bridge-copper));
+  margin-bottom: 0.15rem;
+}
+
+.cd-event__date-day {
+  font-family: var(--font-display, "Fraunces", serif);
+  font-variation-settings: "opsz" 144;
+  font-weight: 700;
+  font-size: clamp(3.25rem, 5vw, 4rem);
+  line-height: 0.92;
+  color: var(--cd-fiber-blue);
+}
+
+.cd-event__date-weekday {
+  font-family: var(--font-mono, "JetBrains Mono", monospace);
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  color: color-mix(in oklab, var(--cd-river-slate) 70%, white);
+  margin-top: 0.4rem;
+}
+
+/* --- Hero body ------------------------------------------------------------ */
+
+.cd-event__hero-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  min-width: 0;
+}
+
+.cd-event__source-pill {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2rem 0.7rem;
+  font-family: var(--font-mono, "JetBrains Mono", monospace);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--cd-grid-teal);
+  background: color-mix(in oklab, var(--cd-grid-teal) 12%, white);
+  border: 1px solid color-mix(in oklab, var(--cd-grid-teal) 35%, white);
+  border-radius: 999px;
+}
+
+.cd-event__title {
+  margin: 0;
+  font-family: var(--font-display, "Fraunces", serif);
+  font-variation-settings: "opsz" 144;
+  font-weight: 600;
+  font-size: clamp(1.6rem, 3vw, 2.4rem);
+  line-height: 1.08;
+  letter-spacing: -0.015em;
+  color: var(--cd-river-slate);
+  /* Subtle copper underline accent — matches cd-calendar-river titles. */
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklab, var(--cd-bridge-copper) 60%, transparent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.18em;
+}
+
+.cd-event__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.85rem 1.5rem;
+  font-family: var(--font-body, "Inter", sans-serif);
+  font-size: 0.95rem;
+  color: color-mix(in oklab, var(--cd-river-slate) 85%, white);
+}
+
+.cd-event__meta-icon {
+  width: 1.05rem;
+  height: 1.05rem;
+  vertical-align: -0.18rem;
+  color: var(--cd-fiber-blue);
+  margin-right: 0.35rem;
+}
+
+.cd-event__when {
+  display: inline-flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0 0.45rem;
+}
+
+.cd-event__when-time {
+  font-family: var(--font-mono, "JetBrains Mono", monospace);
+  font-size: 0.85rem;
+  letter-spacing: 0.03em;
+  color: var(--cd-grid-teal);
+}
+
+.cd-event__place {
+  display: inline-flex;
+  align-items: baseline;
+}
+
+/* --- CTA cluster ---------------------------------------------------------- */
+
+.cd-event__cta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+}
+
+.cd-event__cta-primary,
+.cd-event__cta-secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1.25rem;
+  font-family: var(--font-body, "Inter", sans-serif);
+  font-weight: 600;
+  font-size: 0.95rem;
+  border-radius: 0.5rem;
+  text-decoration: none;
+  transition: transform 140ms ease, box-shadow 140ms ease, background 140ms ease, color 140ms ease;
+  cursor: pointer;
+  border: 1px solid transparent;
+}
+
+.cd-event__cta-primary {
+  color: white;
+  background: var(--cd-fiber-blue);
+  box-shadow: 0 10px 22px -10px color-mix(in oklab, var(--cd-fiber-blue) 70%, transparent);
+}
+
+.cd-event__cta-primary:hover,
+.cd-event__cta-primary:focus-visible {
+  background: var(--cd-grid-teal);
+  transform: translateY(-1px);
+  box-shadow: 0 14px 28px -10px color-mix(in oklab, var(--cd-grid-teal) 60%, transparent);
+  outline: none;
+}
+
+.cd-event__cta-primary:focus-visible {
+  outline: 2px solid var(--cd-bridge-copper);
+  outline-offset: 3px;
+}
+
+.cd-event__cta-primary svg {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+.cd-event__cta-secondary {
+  color: var(--cd-fiber-blue);
+  background: white;
+  border-color: var(--cd-fiber-blue);
+}
+
+.cd-event__cta-secondary:hover,
+.cd-event__cta-secondary:focus-visible {
+  background: color-mix(in oklab, var(--cd-fiber-blue) 8%, white);
+  color: var(--cd-grid-teal);
+  border-color: var(--cd-grid-teal);
+  outline: none;
+}
+
+.cd-event__cta-secondary:focus-visible {
+  outline: 2px solid var(--cd-bridge-copper);
+  outline-offset: 3px;
+}
+
+.cd-event__cta-secondary svg {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+/* --- Body ----------------------------------------------------------------- */
+
+.cd-event__body {
+  padding: 1.5rem var(--cd-event-pad-x) var(--cd-event-pad-y);
+  border-top: 1px solid color-mix(in oklab, var(--cd-river-slate) 12%, white);
+  font-family: var(--font-body, "Inter", sans-serif);
+  font-size: 1rem;
+  line-height: 1.65;
+  color: var(--cd-river-slate);
+}
+
+.cd-event__body p {
+  margin: 0 0 0.85rem;
+}
+
+.cd-event__body p:last-child {
+  margin-bottom: 0;
+}
+
+.cd-event__body a {
+  color: var(--cd-fiber-blue);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklab, var(--cd-bridge-copper) 70%, transparent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  transition: color 140ms ease, text-decoration-color 140ms ease;
+  /* Wrap long URLs so eventbrite tracking-blob hrefs don't blow out
+     the layout. */
+  word-break: break-word;
+}
+
+.cd-event__body a:hover,
+.cd-event__body a:focus-visible {
+  color: var(--cd-grid-teal);
+  text-decoration-color: currentColor;
+}
+
+/* External-link affordance: visually mark `target="_blank"` anchors with
+   a subtle ↗ glyph so visitors know they're leaving the site. */
+.cd-event__body a[target="_blank"]::after {
+  content: " \2197";
+  font-size: 0.85em;
+  vertical-align: 0.05em;
+  color: var(--cd-bridge-copper);
+  margin-left: 0.1em;
+}

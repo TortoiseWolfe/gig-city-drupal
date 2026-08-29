@@ -1,0 +1,147 @@
+"$schema": "https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json"
+name: CD Calendar River
+group: example.org
+status: stable
+description: |
+  Vertical Tennessee River timeline with up to 3 events as copper
+  node-dots on the river. Cards slide right on hover. Renders the v4
+  mockup calendar treatment as a single Canvas-embeddable block until
+  the live calendar module + iCal aggregation lands (Recipe 04 ships
+  the visual; the data layer is a separate plan).
+props:
+  type: object
+  required:
+    - intro
+  properties:
+    intro:
+      type: string
+      title: Intro paragraph
+      default: "Aggregated from member calendars, partner orgs, and the Gig City Drupal Users Group."
+      examples:
+        - "Aggregated from member calendars, partner orgs, and the Gig City Drupal Users Group."
+
+    # Event 1
+    e1_month:
+      type: string
+      title: Event 1 — month
+      default: "May"
+      examples: ["May"]
+    e1_day:
+      type: string
+      title: Event 1 — day
+      default: "07"
+      examples: ["07"]
+    e1_weekday:
+      type: string
+      title: Event 1 — weekday abbr
+      default: "Tue"
+      examples: ["Tue"]
+    e1_title:
+      type: string
+      title: Event 1 — title
+      default: "Basic Drupal — Week 1"
+      examples: ["Basic Drupal — Week 1"]
+    e1_source:
+      type: string
+      title: Event 1 — source tag (CD, DUG, etc.)
+      default: "CD"
+      examples: ["CD"]
+    e1_who:
+      type: string
+      title: Event 1 — who/where
+      default: "Demo Admin · Public Library, Downtown"
+      examples: ["Demo Admin · Public Library, Downtown"]
+    e1_time:
+      type: string
+      title: Event 1 — time range
+      default: "18:00 → 20:30"
+      examples: ["18:00 → 20:30"]
+    e1_place:
+      type: string
+      title: Event 1 — place subtitle
+      default: "Eastgate · Rm 204"
+      examples: ["Eastgate · Rm 204"]
+
+    # Event 2
+    e2_month:
+      type: string
+      title: Event 2 — month
+      default: "May"
+      examples: ["May"]
+    e2_day:
+      type: string
+      title: Event 2 — day
+      default: "14"
+      examples: ["14"]
+    e2_weekday:
+      type: string
+      title: Event 2 — weekday abbr
+      default: "Tue"
+      examples: ["Tue"]
+    e2_title:
+      type: string
+      title: Event 2 — title
+      default: "Hack Session — Build Night #12"
+      examples: ["Hack Session — Build Night #12"]
+    e2_source:
+      type: string
+      title: Event 2 — source tag
+      default: "DUG"
+      examples: ["DUG"]
+    e2_who:
+      type: string
+      title: Event 2 — who/where
+      default: "Gig City Drupal Users Group · Open to all"
+      examples: ["Gig City Drupal Users Group · Open to all"]
+    e2_time:
+      type: string
+      title: Event 2 — time range
+      default: "18:30 → 21:00"
+      examples: ["18:30 → 21:00"]
+    e2_place:
+      type: string
+      title: Event 2 — place subtitle
+      default: "Bridge Building Co-Working"
+      examples: ["Bridge Building Co-Working"]
+
+    # Event 3
+    e3_month:
+      type: string
+      title: Event 3 — month
+      default: "May"
+      examples: ["May"]
+    e3_day:
+      type: string
+      title: Event 3 — day
+      default: "22"
+      examples: ["22"]
+    e3_weekday:
+      type: string
+      title: Event 3 — weekday abbr
+      default: "Wed"
+      examples: ["Wed"]
+    e3_title:
+      type: string
+      title: Event 3 — title
+      default: "Let's Learn Linux — Study Group"
+      examples: ["Let's Learn Linux — Study Group"]
+    e3_source:
+      type: string
+      title: Event 3 — source tag
+      default: "CD"
+      examples: ["CD"]
+    e3_who:
+      type: string
+      title: Event 3 — who/where
+      default: "Member-led · Bring snacks and questions"
+      examples: ["Member-led · Bring snacks and questions"]
+    e3_time:
+      type: string
+      title: Event 3 — time range
+      default: "19:00 → 20:30"
+      examples: ["19:00 → 20:30"]
+    e3_place:
+      type: string
+      title: Event 3 — place subtitle
+      default: "Online · Jitsi"
+      examples: ["Online · Jitsi"]

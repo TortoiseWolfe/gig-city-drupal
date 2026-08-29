@@ -1,0 +1,129 @@
+# gitignore template for Drupal 8 projects
+#
+# earlier versions of Drupal are tracked in `community/PHP/`
+#
+# follows official upstream conventions:
+# https://www.drupal.org/docs/develop/using-composer
+
+# Ignore configuration files that may contain sensitive information
+/web/sites/*/*settings*.php
+/web/sites/*/*services*.yml
+
+# Ignore paths that may contain user-generated content
+/web/sites/*/files
+/web/sites/*/public
+/web/sites/*/private
+/web/sites/*/files-public
+/web/sites/*/files-private
+
+# Ignore paths that may contain temporary files
+/web/sites/*/translations
+/web/sites/*/tmp
+/web/sites/*/cache
+
+# Ignore drupal core (if not versioning drupal sources)
+/web/vendor
+/web/core
+/web/modules/README.txt
+/web/modules/contrib
+/web/profiles/README.txt
+/web/profiles/contrib
+/web/sites/development.services.yml
+/web/sites/example.settings.local.php
+/web/sites/example.sites.php
+/web/sites/README.txt
+/web/themes/README.txt
+/web/themes/contrib
+/web/.csslintrc
+/web/.editorconfig
+/web/.eslintignore
+/web/.eslintrc.json
+/web/.gitattributes
+/web/.htaccess
+/web/.ht.router.php
+/web/autoload.php
+/web/composer.json
+/web/composer.lock
+/web/example.gitignore
+/web/index.php
+/web/INSTALL.txt
+/web/LICENSE.txt
+/web/README.txt
+/web/robots.txt
+/web/update.php
+/web/web.config
+
+# Ignore vendor dependencies and scripts
+/vendor
+/composer.phar
+/composer
+/robo.phar
+/robo
+/drush.phar
+/drush
+
+# Environment (contains secrets)
+.env
+
+# Python
+__pycache__/
+
+# Docker persistent data
+docker-data/
+
+# Drupal uploaded files (live bind mount — use files-snapshot.tar.gz for backup)
+files/
+/drupal.phar
+/drupal
+
+# Symlinks to TranScripts repo
+Docker_Edited
+Drupal_Edited
+
+# Windows download metadata
+*:Zone.Identifier
+
+# Archives (use git for versioning, not zips)
+*.zip
+
+# PHPUnit writes this beside each extension's phpunit.xml by default.
+.phpunit.result.cache
+
+# Playwright test artifacts
+test-results/
+tests/results/
+
+# Node (root-level for Playwright)
+node_modules/
+
+# Windows copy folder
+Gig City Tech Specs/
+
+# Private docs (techspecs, cost estimates, anything not for the public repo)
+docs/private/
+
+# Playwright MCP screenshot/console artifacts (transient debugging output)
+screenshots/
+
+# Claude Code runtime state (ScheduleWakeup locks, task queue, etc.)
+.claude/scheduled_tasks.lock
+.claude/*.tmp
+
+# Blog content scrape artifacts (transient — see issue #40)
+# Once posts are converted to recipe YAML, this directory can be removed.
+scripts/cd-blog-import/
+
+# Pre-wipe deploy backups (portainer-deploy.sh backup gate) are local,
+# sensitive recovery artifacts and must never be committed. They may contain
+# every application schema plus CiviCRM key material; current GitHub Release
+# backups are a separate Drupal-only fallback, not a durable copy (#337).
+backups/
+
+# NAICS source spreadsheet (270KB) — JSON is committed instead (data/naics/)
+2017_NAICS_Descriptions.xlsx
+
+
+# graphify: local and regenerable — rebuild with /graphify-init or `graphify update .`
+# NOT committed: the hook rewrites graph.json on every commit and it
+# delta-compresses poorly, so committing it would grow the repo forever.
+graphify-out/

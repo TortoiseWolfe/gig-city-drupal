@@ -1,0 +1,8 @@
+name: 'CD Feeds iCal URL source'
+type: module
+description: 'Extends feeds_ical''s parser to expose the VEVENT URL property as a mappable source, so imported events can populate field_external_url (#77).'
+core_version_requirement: ^11
+package: Custom
+dependencies:
+  - feeds:feeds
+  - feeds_ical:feeds_ical

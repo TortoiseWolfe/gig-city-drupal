@@ -1,0 +1,166 @@
+/**
+ * @file cd-stat-billboard.tailwind.css
+ * example.org editorial number callout (recipe 03).
+ * Visual reference: docs/mockups/gigcity/index.html (.billboard).
+ */
+
+.cd-billboard {
+  position: relative;
+  padding: 96px 28px 72px;
+  background: linear-gradient(180deg, var(--cd-limestone) 0%, #ffffff 100%);
+  border-bottom: 1px solid rgba(10,77,140,0.18);
+  overflow: hidden;
+  margin: 0 -2rem;
+}
+
+.cd-billboard__bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.06;
+}
+.cd-billboard__bg svg { width: 100%; height: 100%; }
+
+.cd-billboard__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1fr);
+  gap: 64px;
+  align-items: center;
+  position: relative;
+  z-index: 2;
+  max-width: 1280px;
+  margin: 0 auto;
+}
+
+.cd-billboard__num {
+  font-family: var(--font-serif);
+  font-weight: 600;
+  font-size: clamp(180px, 28vw, 360px);
+  line-height: 0.78;
+  letter-spacing: -0.06em;
+  color: var(--cd-fiber-blue);
+  position: relative;
+  margin: 0;
+  font-variation-settings: "opsz" 144, "SOFT" 30;
+  font-feature-settings: "ss01", "lnum", "tnum";
+  display: inline-block;
+}
+.cd-billboard__num sup {
+  font-family: var(--font-mono);
+  font-size: 0.18em;
+  font-weight: 500;
+  vertical-align: top;
+  margin-left: 0.05em;
+  color: var(--cd-grid-teal);
+  letter-spacing: 0.04em;
+  top: 0;          /* override Byte's sup top: -0.5em */
+}
+.cd-billboard__num em {
+  font-style: italic;
+  color: var(--cd-signal-green);
+  font-variation-settings: "opsz" 144, "SOFT" 70;
+}
+
+.cd-billboard__meta {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--cd-grid-teal);
+  margin-bottom: 12px;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+.cd-billboard__meta::before {
+  content: "";
+  width: 32px;
+  height: 1px;
+  background: var(--cd-bridge-copper);
+}
+
+.cd-billboard__claim {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: clamp(22px, 2.4vw, 32px);
+  line-height: 1.2;
+  letter-spacing: -0.012em;
+  color: var(--cd-river-slate);
+  margin: 0 0 20px;
+  font-style: italic;
+  font-variation-settings: "opsz" 32, "SOFT" 50;
+}
+.cd-billboard__claim em {
+  font-style: italic;
+  color: var(--cd-signal-green);
+  font-weight: 500;
+}
+
+.cd-billboard__copy {
+  font-family: var(--font-sans);
+  font-size: 16px;
+  color: var(--cd-river-slate);
+  opacity: 0.85;
+  max-width: 50ch;
+  line-height: 1.6;
+  margin: 0;
+}
+
+.cd-billboard__stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 32px;
+  margin-top: 36px;
+  border-top: 1px solid rgba(10,77,140,0.18);
+  padding-top: 26px;
+}
+.cd-billboard__stat {
+  padding-right: 0;
+  padding-left: 32px;
+  border-left: 1px solid rgba(10,77,140,0.18);
+}
+.cd-billboard__stat:first-child {
+  padding-left: 0;
+  border-left: none;
+}
+.cd-billboard__statnum {
+  font-family: var(--font-serif);
+  font-weight: 600;
+  font-size: clamp(28px, 2.4vw, 40px);
+  line-height: 1;
+  color: var(--cd-fiber-blue);
+  letter-spacing: -0.02em;
+  font-variation-settings: "opsz" 32, "SOFT" 30;
+  font-variant-numeric: tabular-nums;
+  display: block;
+}
+.cd-billboard__statunit {
+  font-size: 0.5em;
+  /* Small text on limestone — use the AA-compliant deep variant. */
+  color: var(--cd-bridge-copper-deep);
+  font-family: var(--font-mono);
+  vertical-align: top;
+  top: 0;
+}
+.cd-billboard__statlabel {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--cd-grid-teal);
+  margin-top: 8px;
+  display: block;
+  line-height: 1.4;
+}
+
+@media (max-width: 768px) {
+  .cd-billboard { padding: 64px 20px 48px; margin: 0 -1rem; }
+  .cd-billboard__grid { grid-template-columns: 1fr; gap: 32px; }
+  .cd-billboard__num { font-size: clamp(140px, 38vw, 220px); }
+  .cd-billboard__stats { grid-template-columns: repeat(3, minmax(0,1fr)); gap: 16px; }
+  .cd-billboard__stat { padding-left: 16px; }
+  .cd-billboard__stat:first-child { padding-left: 0; }
+  .cd-billboard__statnum { font-size: 22px; }
+  .cd-billboard__statlabel { font-size: 9px; }
+}

@@ -1,0 +1,112 @@
+"$schema": "https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json"
+name: CD Prose
+group: example.org
+status: stable
+description: |
+  A themed prose section — the rich-text twin of CD Section (#198).
+  Identical layout, typography, and CSS to CD Section (it renders the
+  same .cd-section markup so all cd-section.tailwind.css styling and the
+  between-section divider dots apply unchanged), but its `body` is a
+  Canvas RICH-TEXT prop: editors get the CKEditor5 sidebar widget
+  instead of a raw-HTML textarea. Use this for editor-facing prose
+  (paragraphs, links, lists, bold/italic). If a section needs structural
+  markup the rich-text format doesn't allow (headings inside the body,
+  <div>/<section> layout wrappers, multi-column grids), use CD Section
+  instead — its plain-HTML body is the deliberate escape hatch for
+  layout-in-content. Rule of thumb: prose → cd-prose; layout → cd-section
+  (or, better, a purpose-built component).
+props:
+  type: object
+  required:
+    - heading
+    - body
+  properties:
+    eyebrow:
+      type: string
+      title: Drafting eyebrow (mono, e.g. "Section 04 — Programs")
+      default: ""
+      examples:
+        - "Section 04 — Programs"
+    heading:
+      type: string
+      # Plain string, rendered via cd_inline_html (em/strong/etc). Canvas's
+      # inline rich-text formatting-context is "NOT YET SUPPORTED" in 1.7.1
+      # (blocked on CKEditor5), so a heading can't be a rich-text prop yet —
+      # same as cd-section.
+      title: Heading (HTML allowed; <em>…</em> for italic emphasis)
+      default: "Section heading"
+      examples:
+        - "Three ways the co-op moves your work <em>forward.</em>"
+    level:
+      type: integer
+      title: Heading level (1–6, defaults to 2)
+      enum: [1, 2, 3, 4, 5, 6]
+      default: 2
+      examples:
+        - 1
+        - 2
+    intro:
+      type: string
+      title: Intro paragraph (optional, plain text)
+      default: ""
+      examples:
+        - "From monthly hack sessions to fully-managed member sites."
+    body:
+      type: string
+      # Rich text (#198): contentMediaType + block formatting-context makes
+      # Canvas render this prop with the CKEditor5 "Rich text" widget in the
+      # editor sidebar (same as the stock byte_theme.text component). Canvas
+      # backs it with a text_long field + the canvas_html_block format, which
+      # allows <p> <a> <ul> <ol> <li> <strong> <em> <u> <br> — the prose tags.
+      # It does NOT allow <h2>-<h6> / <div> / <section>; content needing those
+      # belongs on cd-section (plain HTML body) or a purpose-built component.
+      # The value arrives at Twig already format-processed and safe, so the
+      # template prints it WITHOUT cd_text_html (double-filtering would strip
+      # valid tags).
+      contentMediaType: text/html
+      x-formatting-context: block
+      title: Body
+      default: "<p>Body content.</p>"
+      examples:
+        - "<p>example.org is an open-source technology co-op.</p>"
+    anchor_id:
+      type: string
+      title: Anchor id (optional, for #fragment links)
+      default: ""
+      examples:
+        - "programs"
+    variant:
+      type: string
+      title: Visual variant
+      description: >-
+        default = narrow reading column (~64ch, best for prose readability);
+        wide = ~80% of the content width (#213, for wider layouts); accent =
+        tinted panel with a border.
+      enum:
+        - default
+        - wide
+        - accent
+      default: "default"
+      examples:
+        - "default"
+        - "wide"
+    width:
+      type: string
+      title: Percent width
+      description: >-
+        Reading-column width as a percent of the content container
+        (#215-followup, the client). "default" keeps the narrow ~64ch prose
+        column; 50–100 widen the body to that percent (capped at 1100px on very
+        wide monitors). Independent of Visual variant.
+      enum:
+        - default
+        - "50"
+        - "60"
+        - "70"
+        - "80"
+        - "90"
+        - "100"
+      default: "default"
+      examples:
+        - "default"
+        - "70"

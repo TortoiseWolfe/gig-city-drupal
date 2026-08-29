@@ -1,0 +1,31 @@
+{#
+/**
+ * @file
+ * cd-prose — the rich-text twin of cd-section (#198). Emits the SAME
+ * .cd-section markup on purpose: all cd-section.tailwind.css styling
+ * (typography, spacing, and the `.cd-section + .cd-section` divider dots
+ * between consecutive sections) applies unchanged, so a cd-prose block is
+ * visually indistinguishable from a cd-section block. The ONLY difference
+ * from cd-section.twig is the body: cd-prose's body is a Canvas rich-text
+ * prop that arrives already format-processed via canvas_html_block, so it
+ * is printed raw ({{ body }}, no cd_text_html — double-filtering would
+ * strip valid tags). heading stays plain-string + cd_inline_html, same as
+ * cd-section (Canvas inline rich-text context is unsupported in 1.7.1).
+ */
+#}
+{% set heading_level = (level ?? 2) in [1, 2, 3, 4, 5, 6] ? (level ?? 2) : 2 %}
+{# Percent width (#215-followup, the client "could it just be Percent Width?").
+   `width` is an independent knob from `variant`: default keeps the ~64ch reading
+   column; 50/60/70/80/90/100 widen the body/intro to that % of the container.
+   Emits an extra .cd-section--w<N> class (see cd-section.tailwind.css). #}
+{% set width_class = (width is defined and width and width != 'default') ? ' cd-section--w' ~ width : '' %}
+<section class="cd-section cd-section--{{ variant|default('default') }}{{ width_class }}"{% if anchor_id %} id="{{ anchor_id }}"{% endif %}>
+  {% if eyebrow %}
+    <div class="cd-section__eyebrow">{{ eyebrow }}</div>
+  {% endif %}
+  <h{{ heading_level }} class="cd-section__heading">{{ heading|cd_inline_html }}</h{{ heading_level }}>
+  {% if intro %}
+    <p class="cd-section__intro">{{ intro }}</p>
+  {% endif %}
+  <div class="cd-section__body">{{ body }}</div>
+</section>

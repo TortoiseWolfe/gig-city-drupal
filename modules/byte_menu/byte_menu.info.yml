@@ -1,0 +1,5 @@
+name: Byte Menu Tree
+type: module
+description: 'Provides byte_menu_tree() Twig function for dropdown menus, cd_inline_html / cd_text_html safe-HTML filters used by example.org SDC components, and the Canvas component-tree publish-blocker hook (CanvasComponentTreeHooks: normalizes empty-string slot/label/parent_uuid to NULL at the save source so editing+publishing a Canvas page does not fail NotBlank — #91).'
+core_version_requirement: ^11
+package: Custom

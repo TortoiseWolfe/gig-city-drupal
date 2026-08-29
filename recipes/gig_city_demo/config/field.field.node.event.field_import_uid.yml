@@ -1,0 +1,18 @@
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_import_uid
+    - node.type.event
+id: node.event.field_import_uid
+field_name: field_import_uid
+entity_type: node
+bundle: event
+label: 'Import UID'
+description: 'Upstream iCal UID for de-duplication on re-poll (empty for authored events).'
+required: false
+translatable: false
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: string

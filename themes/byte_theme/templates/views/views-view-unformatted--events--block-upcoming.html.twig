@@ -1,0 +1,16 @@
+{#
+/**
+ * @file
+ * Unformatted row wrapper for the events upcoming block — wraps the
+ * event teasers in the cd-cal river container so the existing
+ * calendar-river CSS (vertical teal stroke + copper node dots)
+ * applies. See themes/byte_theme/components/cd-calendar-river/cd-calendar-river.tailwind.css.
+ */
+#}
+<section class="cd-cal">
+  <div class="cd-cal__river" aria-label="Upcoming events">
+    {% for row in rows %}
+      {{ row.content }}
+    {% endfor %}
+  </div>
+</section>

@@ -1,0 +1,50 @@
+Resolve month_limit from the field definition when getMonthsLimit() is passed a rule entity (#3608715).
+
+getNewInstances() calls $this->getMonthsLimit($this), passing the SmartDateRule
+CONTENT entity. getMonthsLimit() forwards it to getThirdPartyFallback(), which
+only reads the value when the argument has getThirdPartySetting() (config
+entities / field definitions) or getSetting() (custom-entity field defs). A
+SmartDateRule content entity has neither, so it silently falls through to the
+hard-coded default of 12 — the field's configured month_limit is never
+consulted, and cron re-expands open-ended rules to 12 months regardless.
+
+The rule entity already stores entity_type / bundle / field_name (base fields),
+so when we are handed a rule we load the real field config and read month_limit
+from it. Existing call sites that pass a field definition keep the original
+getThirdPartyFallback() path unchanged.
+
+NOTE: authored from reading the 4.2.8 source; not run against the module's own
+test suite. For maintainer review.
+
+--- a/modules/smart_date_recur/src/SmartDateRecurTrait.php
++++ b/modules/smart_date_recur/src/SmartDateRecurTrait.php
+@@ -224,6 +224,29 @@
+    * Retrieve the months_limit value from the field definition.
+    */
+   public function getMonthsLimit($field_def) {
++    // getThirdPartyFallback() only reads the value from a field definition (via
++    // getThirdPartySetting()/getSetting()). Callers such as
++    // SmartDateRule::getNewInstances() pass the rule CONTENT entity instead,
++    // which has neither method, so the lookup would silently fall through to the
++    // default and the field's configured month_limit would be ignored. When we
++    // are handed a rule entity, resolve the real field config from the
++    // entity_type/bundle/field_name it stores and read month_limit from there.
++    if (!method_exists($field_def, 'getThirdPartySetting')
++      && !method_exists($field_def, 'getSetting')
++      && method_exists($field_def, 'getEntityTypeId')
++      && $field_def->getEntityTypeId() === 'smart_date_rule') {
++      $entity_type = $field_def->get('entity_type')->getString();
++      $bundle = $field_def->get('bundle')->getString();
++      $field_name = $field_def->get('field_name')->getString();
++      if ($entity_type && $bundle && $field_name) {
++        $definitions = \Drupal::service('entity_field.manager')
++          ->getFieldDefinitions($entity_type, $bundle);
++        if (!empty($definitions[$field_name])) {
++          return $this->getThirdPartyFallback($definitions[$field_name], 'month_limit', 12);
++        }
++      }
++      return 12;
++    }
+     $month_limit = $this->getThirdPartyFallback($field_def, 'month_limit', 12);
+     return $month_limit;
+   }

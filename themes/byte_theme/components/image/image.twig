@@ -1,0 +1,103 @@
+{% set has_radius = radius is not empty ? 'yes' : 'no' %}
+{% set has_url = url is not empty ? 'yes' : 'no' %}
+
+{# Image fit: 'contain' shows the whole image (letterboxed); 'cover' (default)
+   crops to fill the frame. See issue #73. #}
+{% set object_fit_class = (image_fit|default('cover')) == 'contain' ? 'object-contain' : 'object-cover' %}
+
+{# 'natural' aspect ratio uses no fixed box: the image keeps its own shape
+   (h-auto + no aspect-* class), so it never distorts/letterboxes/crops. #}
+{% set image_height_class = size == 'natural' ? 'h-auto' : 'h-full' %}
+
+{% set image_container =
+  html_cva(
+    base: 'cq-full w-full',
+    variants: {
+      size: {
+        natural: '',
+        '2:1': 'aspect-2/1',
+        '16:9': 'aspect-16/9',
+        '3:2': 'aspect-3/2',
+        '4:3': 'aspect-4/3',
+        '1:1': 'aspect-1/1'
+      },
+      hasRadius: {
+        yes: 'overflow-hidden',
+        no: 'rounded-none'
+      },
+      radius: {
+        small: 'rounded-sm',
+        large: 'rounded-xl md:rounded-2xl',
+        'extra-large': 'rounded-[24px] md:rounded-[32px]'
+      }
+    }
+  )
+%}
+
+{% set container_classes =
+  image_container.apply({
+    size: size,
+    hasRadius: has_radius,
+    radius: radius
+  })
+%}
+
+{# Width + alignment (#163, Eduity #121): the image area is w-full by default,
+   so a logo or small graphic stretches to the full column width. `image_width`
+   caps the figure's width; `image_align` positions it when it's narrower than
+   full. Both default to full/left → existing images render byte-identically.
+   Width classes are explicit CSS (image-w-*) in main.css rather than Tailwind
+   arbitrary values (max-w-[50%]) — those aren't reliably extracted from twig
+   CVA strings by the v4 build. Alignment reuses real m*-auto utilities. #}
+{% set figure_width_class = {
+  full: 'image-w-full',
+  'three-quarter': 'image-w-three-quarter',
+  half: 'image-w-half',
+  quarter: 'image-w-quarter'
+}[image_width|default('full')] %}
+{% set figure_align_class = {
+  left: 'mr-auto',
+  center: 'mx-auto',
+  right: 'ml-auto'
+}[image_align|default('left')] %}
+
+<figure class="{{ figure_width_class }} {{ figure_align_class }}">
+  <div class="{{ container_classes }}">
+    {% block media %}
+      {# Guard against a null/empty media prop (#164, Eduity #116/#117): an image
+         instance that's empty or half-configured (mid-edit in the Canvas editor,
+         or imported without media) has no media.src. The nested `canvas:image`
+         SDC types src/alt as non-null strings, so passing null throws a Twig
+         RuntimeError during render — which breaks the Canvas editor preview and
+         makes edits look like they "didn't take". Only render the <img> when
+         there's a real src; default alt to '' so a missing alt alone never
+         crashes. #}
+      {% if media.src is not empty %}
+        {% if url is not empty %}
+          <a href="{{ url|cd_safe_href }}" class="group">
+            {% include 'canvas:image' ignore missing with {
+              src: media.src,
+              alt: media.alt|default(''),
+              class: object_fit_class ~ ' w-full ' ~ image_height_class ~ ' group-hover:scale-105 duration-300',
+              width: media.width,
+              height: media.height
+            } only %}
+          </a>
+        {% else %}
+          {% include 'canvas:image' ignore missing with {
+            src: media.src,
+            alt: media.alt|default(''),
+            class: object_fit_class ~ ' w-full ' ~ image_height_class,
+            width: media.width,
+            height: media.height
+          } only %}
+        {% endif %}
+      {% endif %}
+    {% endblock %}
+  </div>
+  {% if caption %}
+    <figcaption class="block py-1 text-sm lg:py-2 lg:text-base">
+      {{ caption }}
+    </figcaption>
+  {% endif %}
+</figure>

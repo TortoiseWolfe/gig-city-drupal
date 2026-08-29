@@ -1,0 +1,58 @@
+"$schema": "https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json"
+name: CD Pre-join Form
+group: example.org
+status: stable
+description: |
+  Pre-join call-to-action — email field + Bridge Copper button +
+  Signal Green pulse "now onboarding" indicator. The inner form is
+  rendered server-side from webform.webform.prejoin via twig_tweak's
+  drupal_entity_form() (#61). Honeypot is active per recipe.yml.
+  Confirmation + error states are wrapped in role="status" /
+  role="alert" so they're announced by screen readers (WCAG 4.1.3).
+props:
+  type: object
+  required:
+    - eyebrow
+    - heading
+    - intro
+  properties:
+    eyebrow:
+      type: string
+      title: Drafting eyebrow
+      default: "Section 10 · Pre-join"
+      examples:
+        - "Section 10 · Pre-join"
+    heading:
+      type: string
+      title: Heading (HTML allowed)
+      default: "Pre-join the co-op"
+      examples:
+        - "Pre-join the <em>co-op</em>"
+    intro:
+      type: string
+      title: Intro paragraph
+      default: "Tell us what you're interested in and we'll get in touch when the co-op opens for membership. No commitment, no spam."
+      examples:
+        - "Tell us what you're interested in and we'll get in touch when the co-op opens for membership. No commitment, no spam."
+    status_label:
+      type: string
+      title: Status indicator label
+      default: "Onboarding members · Q2 2026"
+      examples:
+        - "Onboarding members · Q2 2026"
+    button_label:
+      type: string
+      title: Submit button label
+      default: "Pre-join →"
+      examples:
+        - "Pre-join →"
+    placeholder:
+      type: string
+      title: Email field placeholder
+      default: "you@yourdomain.com"
+      examples:
+        - "you@yourdomain.com"
+    anchor_id:
+      type: string
+      title: Anchor id (optional)
+      default: ""

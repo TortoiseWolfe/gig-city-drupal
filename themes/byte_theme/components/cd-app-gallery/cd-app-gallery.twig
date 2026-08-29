@@ -1,0 +1,49 @@
+{#
+/**
+ * @file
+ * cd-app-gallery — gallery of the co-op's standard apps (#75).
+ * Up to 6 app slots (a1–a6); only slots with a name render. Each card
+ * links to its section on the /apps detail page. A trailing coming-soon
+ * note closes the grid.
+ */
+#}
+<section class="cd-ag"{% if anchor_id %} id="{{ anchor_id }}"{% endif %}>
+  {% if eyebrow %}
+    <div class="cd-ag__eyebrow">{{ eyebrow }}</div>
+  {% endif %}
+  <h2 class="cd-ag__heading">{{ heading|cd_inline_html }}</h2>
+  {% if intro %}
+    <p class="cd-ag__intro">{{ intro }}</p>
+  {% endif %}
+
+  <ul class="cd-ag__grid">
+    {% for n in [1, 2, 3, 4, 5, 6] %}
+      {% set name = attribute(_context, 'a' ~ n ~ '_name') %}
+      {% set desc = attribute(_context, 'a' ~ n ~ '_desc') %}
+      {% set href = attribute(_context, 'a' ~ n ~ '_href') %}
+      {% set icon = attribute(_context, 'a' ~ n ~ '_icon') %}
+      {% if name %}
+        <li class="cd-ag__item">
+          <a class="cd-ag__card" href="{{ href|cd_safe_href|default('/apps') }}">
+            {# Optional Phosphor icon per app (#217-followup, the client
+               "add an icon to the App cards: name, description, icon, link"). #}
+            {% if icon %}
+              <span class="cd-ag__icon" aria-hidden="true">
+                {{ include('@byte_theme/components/icon/icon.twig', { icon: icon, icon_size: 'medium' }, with_context: false) }}
+              </span>
+            {% endif %}
+            <span class="cd-ag__name">{{ name }}</span>
+            {% if desc %}
+              <span class="cd-ag__desc">{{ desc }}</span>
+            {% endif %}
+            <span class="cd-ag__arrow" aria-hidden="true">→</span>
+          </a>
+        </li>
+      {% endif %}
+    {% endfor %}
+  </ul>
+
+  {% if coming_soon %}
+    <p class="cd-ag__coming-soon">{{ coming_soon }}</p>
+  {% endif %}
+</section>

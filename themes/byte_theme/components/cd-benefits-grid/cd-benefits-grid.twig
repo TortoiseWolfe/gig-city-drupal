@@ -1,0 +1,29 @@
+{#
+/**
+ * @file
+ * cd-benefits-grid — 4-column benefits grid (recipe 07c).
+ */
+#}
+<section class="cd-bg"{% if anchor_id %} id="{{ anchor_id }}"{% endif %}>
+  {% if eyebrow %}
+    <div class="cd-bg__eyebrow">{{ eyebrow }}</div>
+  {% endif %}
+  <h2 class="cd-bg__heading">{{ heading|cd_inline_html }}</h2>
+  {% if intro %}
+    <p class="cd-bg__intro">{{ intro }}</p>
+  {% endif %}
+
+  <div class="cd-bg__grid">
+    {% for n in [1, 2, 3, 4] %}
+      {% set label = attribute(_context, 'b' ~ n ~ '_label') %}
+      {% set tagline = attribute(_context, 'b' ~ n ~ '_tagline') %}
+      {% if label %}
+        <div class="cd-bg__item">
+          <span class="cd-bg__num">0{{ n }}</span>
+          <h3 class="cd-bg__label">{{ label }}</h3>
+          <p class="cd-bg__tagline">{{ tagline }}</p>
+        </div>
+      {% endif %}
+    {% endfor %}
+  </div>
+</section>

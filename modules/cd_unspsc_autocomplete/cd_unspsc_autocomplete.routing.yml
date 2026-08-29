@@ -1,0 +1,8 @@
+cd_unspsc_autocomplete.autocomplete:
+  path: '/unspsc/autocomplete'
+  defaults:
+    _controller: '\Drupal\cd_unspsc_autocomplete\Controller\UnspscAutocompleteController::handle'
+  requirements:
+    # Public form is anonymous-accessible; the endpoint only reads static
+    # public-domain reference data, so anonymous access is correct.
+    _access: 'TRUE'

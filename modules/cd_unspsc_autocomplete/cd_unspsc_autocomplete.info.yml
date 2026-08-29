@@ -1,0 +1,5 @@
+name: 'CD UNSPSC Autocomplete'
+type: module
+description: 'Autocomplete endpoint for UNSPSC product/service codes, wired to the tech-strategy Key Technologies "Product Type" field (#106 item 8).'
+package: Custom
+core_version_requirement: ^11

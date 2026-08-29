@@ -1,0 +1,544 @@
+name: 'example.org'
+type: Site
+description: |
+  Layered on top of the Byte recipe. Replaces the Byte demo content with
+  the example.org site structure: rebranded homepage, 7
+  program/workshop/hack-session pages, supporting content pages, navbar
+  menu, and pre-join webform interest checkboxes.
+
+  Source: the project brief (not published) §1 (vision),
+  §2 (sitemap), §3.1 (theme direction), §4 (modules).
+
+recipes:
+  - byte
+
+install:
+  - byte_menu
+  - smart_date
+  - smart_date_recur
+  - feeds
+  - feeds_ical
+  - fullcalendar_view
+  # Spam protection on the open membership webform — adds an invisible
+  # honeypot input + a 5-second time-since-page-load gate, both
+  # server-validated. Per-form opt-in via honeypot.settings below.
+  - honeypot
+  # Path-derived breadcrumbs (e.g. /events/<slug> → Home › Events ›
+  # <event title>) so event detail pages have a "back to calendar"
+  # navigation crumb. Per ticket #60.B.
+  - easy_breadcrumb
+  # Menu-hierarchy breadcrumbs (#68). easy_breadcrumb is URL-path-based, so
+  # nested/flat pages skipped their menu parent (Home → leaf, missing Programs).
+  # menu_breadcrumb walks the main-menu trail instead — Home → Programs →
+  # Tech for Leaders → Strategic Planning Tool. Its builder (priority 1010)
+  # wins over easy_breadcrumb (1003); easy_breadcrumb stays installed as the
+  # fallback for routes not in the menu. Config + the /tech-strategy menu link
+  # are below.
+  - menu_breadcrumb
+  # Better Exposed Filters — renders the source taxonomy filter on
+  # the /events page as checkboxes instead of a multi-select dropdown.
+  # Per ticket #60.D / the client's May 4 ask: "Filter calendars, switch them
+  # on & off."
+  - better_exposed_filters
+  # Twig Tweak — provides drupal_entity_form() so the cd-prejoin-form
+  # SDC can render the prejoin webform inline. Per ticket #61.
+  - twig_tweak
+  # example.org event iCalendar export — exposes /events/ics
+  # (full subscription feed) + /events/{node}/ics (per-event download).
+  # Per ticket #44 (the client's May 4 calendar-overhaul ask).
+  - cd_event_ics
+  # Recurring-event (RRULE) import (#95). Provides a Feeds smartdate target
+  # that turns an iCal VEVENT's RRULE string into a smart_date_rule entity and
+  # expands the event into one field_when delta per occurrence — without this,
+  # every recurring VEVENT (weekly open mics, trivia, residencies) fails feeds
+  # validation and is silently absent from /calendar.
+  - cd_smart_date_import
+  # Exposes the iCal VEVENT URL property as a mappable Feeds source so imported
+  # events populate field_external_url (#77). feeds_ical already captures the
+  # URL onto the item; this just advertises it as a mapping source.
+  - cd_feeds_ical_url
+  # NAICS-code autocomplete for the tech-strategy webform's sector fields
+  # (#106 item 7). Provides /naics/autocomplete from a module-bundled copy of
+  # the 2017 NAICS dataset.
+  - cd_naics_autocomplete
+  # UNSPSC product/service-code autocomplete for the Key Technologies "Product
+  # Type" field (#106 item 8). Provides /unspsc/autocomplete from a
+  # module-bundled copy of the open-licensed UNSPSC v10 codeset.
+  - cd_unspsc_autocomplete
+  # Login hardening + 2FA (#122) — port of Eduity's account-security suite,
+  # prompted by the client's "New login location detected" alert (2026-06-18). The
+  # modules are also composer-required in fix-settings (the Wodby image's
+  # composer.json doesn't list them), so on a deployed env they land via the
+  # two-deploy convergence: composer require on deploy N, drush en on N+1. All
+  # fix-settings enable/provision steps are gated to no-op until the module is
+  # present, so listing them here is safe on a fresh local `make build`.
+  # - login_security: per-user/per-IP attempt tracking + suspicious-login email
+  #   alerts (the Eduity feature that generated the client's alert).
+  # - captcha: Math CAPTCHA on /user/login (no external service).
+  # - advban: maintained IP-ban backend (core `ban` is deprecated in D11).
+  # - tfa + real_aes: optional/self-enroll TOTP 2FA (provisioned by setup-tfa.php).
+  - login_security
+  - captcha
+  - advban
+  - tfa
+  - real_aes
+  # Mail routing (#328). system.mail:interface.default is php_mail; mail only
+  # reaches Resend because mailsystem overrides it at runtime. Neither module was
+  # installed by anything in the deploy, so a rebuild produced a site whose mail
+  # silently went to php_mail -> /etc/msmtprc -> host opensmtpd, NXDOMAIN in prod.
+  - mailsystem
+  - smtp
+
+config:
+  strict: false
+  actions:
+    # Site identity — overrides Byte's defaults.
+    system.site:
+      simpleConfigUpdate:
+        name: 'example.org'
+        slogan: 'An easy starting point for sophisticated websites you control'
+    # Page cache 15min everywhere (Eduity infrastructure standard).
+    system.performance:
+      simpleConfigUpdate:
+        cache.page.max_age: 900
+    # Site timezone — Gig City is in the Eastern Time zone year-round.
+    # Without this, Drupal defaults to UTC and event times render 4-5
+    # hours off. America/New_York covers EST + EDT automatically.
+    # Per #60 polish round.
+    system.date:
+      simpleConfigUpdate:
+        timezone.default: 'America/New_York'
+    # Login hardening (#122, Eduity #108 parity) — env-independent config, so it
+    # lives here and survives a fresh-volume recipe reapply. The login_security
+    # module + its alert-email recipient are env-dependent (the alert address
+    # comes from SECURITY_ALERT_EMAIL) → those live in fix-settings.
+    # Raise dblog retention so cron noise stops evicting login/security rows from
+    # the audit trail at /admin/reports/dblog.
+    dblog.settings:
+      simpleConfigUpdate:
+        row_limit: 10000
+    # Core flood (#165 / Eduity #122): 5 failed logins per account, lockout
+    # clears after 1h (not the 6h default). 3-strikes/6h was too aggressive for
+    # the site owner — the client locked himself out 2026-06-22 on a few password
+    # typos. The IP limit stays default (50/hr) to avoid office-NAT lockouts, and
+    # the login_security host_wrong_count + advban IP protections are unchanged,
+    # so real brute-force is still caught — this only eases per-ACCOUNT friction.
+    user.flood:
+      simpleConfigUpdate:
+        user_limit: 5
+        user_window: 3600
+    # field_when must be unlimited-cardinality so a recurring event holds one
+    # delta per occurrence — required for the hand-authored Repeat UI (#115)
+    # and for feed-imported RRULEs (#95, expanded by cd_smart_date_import). The
+    # recipe config installer won't overwrite already-imported field storage on
+    # a deployed env (CLAUDE.md gotcha), so simpleConfigUpdate lands it on
+    # existing installs. A cardinality increase is safe (no data migration);
+    # drush updatedb runs before the recipe in make build / fix-settings.
+    field.storage.node.field_when:
+      setProperties:
+        cardinality: -1
+    # Enable the smart_date_recur Repeat/RRULE control on the event When
+    # field so an editor can author a *recurring* event by hand on
+    # /node/add/event (#115). The recipe config installer won't overwrite the
+    # already-imported field config on a deployed env (CLAUDE.md gotcha), so
+    # simpleConfigUpdate lands the third-party setting on existing installs.
+    # (The hand-author form display itself ships as a new config file:
+    # core.entity_form_display.node.event.default.yml.)
+    # month_limit: 3 (#120) — caps recurring-rule expansion depth. The recipe
+    # config installer won't overwrite already-active field config on a deployed
+    # env (CLAUDE.md gotcha), so simpleConfigUpdate lands the new value on
+    # existing installs. smart_date_recur_cron extends unlimited rules out to
+    # this limit and fullcalendar_view serialises every resulting delta into the
+    # page; 12 months blew the 1024M FPM budget → /calendar 500. 3 months matches
+    # cd_smart_date_import's HORIZON_MONTHS=3 + the 12h re-import cadence. See the
+    # field config file comment for the full rationale.
+    field.field.node.event.field_when:
+      setProperties:
+        third_party_settings.smart_date_recur.allow_recurring: true
+        third_party_settings.smart_date_recur.month_limit: 3
+    # Recurring-import (#95): the feeds_ical parser must NOT pre-expand RRULEs
+    # into one-event-per-occurrence — cd_smart_date_import owns that expansion.
+    # The recipe config installer won't overwrite already-imported feed types
+    # on a deployed env, so simpleConfigUpdate lands skip_recurrence on
+    # existing installs. See the comment in each feeds.feed_type.* config.
+    # skip_hash_check (#200): re-map every feed item on each 12 h import —
+    # with hash-checking on, feeds skips unchanged items, and a stable
+    # recurring VEVENT never changes, so the recurrence rule's baked UNTIL
+    # horizon would be a one-shot fuse (series silently vanish from /calendar
+    # ~3 months after the rule was last built) and deltas that grew past the
+    # window would never be trimmed. Full comment in
+    # feeds.feed_type.ical_calendar.yml.
+    #
+    # ONE generic feed type (#229 / the client): the demo-specific
+    # cherry_st_tavern + drupal_users_group feed types were near-identical
+    # duplicates of ical_calendar (same http fetcher, feeds_ical_url parser,
+    # and 6 field mappings) — they only differed by label. the client's instinct was
+    # right ("aren't they all just a URL?"), so they're deleted and the two demo
+    # feed *instances* are re-created on ical_calendar in post_install.php.
+    # Editors now use ONE type: Add feed → iCal Calendar → paste a .ics URL.
+    feeds.feed_type.ical_calendar:
+      setProperties:
+        parser_configuration.skip_recurrence: true
+        processor_configuration.skip_hash_check: true
+    # Allow div + class on <a> in the Content text format so the
+    # events view-toggle markup (button-styled List/Month switcher)
+    # survives Drupal's filter_html sanitization. Per #60 polish.
+    # Also allow <pre> + <code class> so the "How We Built It" tutorial blog
+    # series can render Docker/YAML/Drush snippets as real code blocks (the
+    # class attr carries a `language-*` hint for optional highlighting); without
+    # these, filter_html strips them and code collapses into a run-on paragraph.
+    # Per the workshop/tutorial track (#46-#55).
+    filter.format.content_format:
+      setProperties:
+        filters.filter_html.settings.allowed_html: '<br> <div class role aria-label> <p class="text-align-left text-align-center text-align-right text-align-justify"> <h2 class="text-align-left text-align-center text-align-right text-align-justify"> <h3 class="text-align-left text-align-center text-align-right text-align-justify"> <h4 class="text-align-left text-align-center text-align-right text-align-justify"> <h5 class="text-align-left text-align-center text-align-right text-align-justify"> <h6 class="text-align-left text-align-center text-align-right text-align-justify"> <strong> <em> <blockquote> <a href class data-entity-type data-entity-uuid data-entity-substitution> <ul> <ol reversed start> <li> <pre> <code class> <table> <tr> <td rowspan colspan> <th rowspan colspan> <thead> <tbody> <tfoot> <caption> <drupal-media data-entity-type data-entity-uuid alt data-view-mode data-caption data-align>'
+    # Disable metatag defaults — Canvas pages don't have node:field_*
+    # tokens, so OG tags are hardcoded in html.html.twig (see
+    # docs/CLAUDE.md gotcha).
+    metatag.metatag_defaults.front:
+      setProperties:
+        status: false
+    metatag.metatag_defaults.global:
+      setProperties:
+        status: false
+    # Per the client's May 16 + May 20 follow-up: restore the Today button.
+    # Original removal (May 13 + 14) was because fullcalendar marks the
+    # button `disabled` on the default current-month view, looking like
+    # dead chrome. the client has asked twice now for the functional behavior
+    # (one-click jump back to today after navigating away), so it's
+    # back. The May 13 JS-strip approach is NOT used — instead we style
+    # the disabled state in CSS (.fc-today-button:disabled, in
+    # cd-events-filter.css) so the default view reads as "currently
+    # focused on today" rather than "broken". Recipe-installer skips
+    # already-imported config (CLAUDE.md gotcha), so simpleConfigUpdate
+    # is the path that lands the change on existing installs.
+    # listWeek in right_buttons is BACK per the client's Jun 9 "View as
+    # agenda" (#92), superseding his May 7 "week and month are great"
+    # (#60.C) that dropped it.
+    views.view.events:
+      setProperties:
+        display.page_month.display_options.style.options.left_buttons: 'today,prev,next'
+        display.page_month.display_options.style.options.right_buttons: 'dayGridMonth,timeGridWeek,listWeek'
+        # Drop the inherited field_when_value sort on page_month (#200): it
+        # JOINs the multi-value delta table for nothing (fullcalendar orders
+        # events client-side) and fed the one-row-per-occurrence explosion
+        # (166 rows from 13 nodes measured live). The row collapse itself is
+        # the GROUP BY in cd_smart_date_import_query_views_events_alter() —
+        # see that hook's docblock for why Views' distinct/aggregation options
+        # can't do it. This action lands the sort removal on snapshot-restored
+        # sites where the recipe installer skips the already-present view
+        # config file.
+        display.page_month.display_options.defaults.sorts: false
+        display.page_month.display_options.sorts: {  }
+    # External-link safety on field_external_url (#64) — recipe-
+    # installer skips already-imported config, so simpleConfigUpdate is
+    # the path that lands the rel='noopener' patch on existing installs.
+    # target='_blank' was already shipped in #44; this completes the
+    # rev-tabnabbing protection by adding the rel attr that browsers
+    # need to drop the window.opener reference.
+    core.entity_view_display.node.event.default:
+      setProperties:
+        content.field_external_url.settings.rel: 'noopener'
+    # Honeypot protection on the membership webform. The contact form on
+    # the homepage handles this differently (FriendlyCaptcha), but the
+    # membership form is open to anonymous users and needs spam armor.
+    honeypot.settings:
+      simpleConfigUpdate:
+        # DENY BY DEFAULT (#335). Protect every form, and exclude the few that
+        # must not be trapped, rather than enumerating the ones that must.
+        #
+        # The enumeration below covered 18 Canvas pages out of a 431-URL site.
+        # An embedded webform's id is built from the ROUTE's source entity, so a
+        # node route yields `..._node_<nid>_add_form`, a family the list never
+        # had. Measured 2026-08-22: 12 of 12 sampled URLs carried ZERO traps.
+        # /privacy-policy and every blog article and calendar event were open.
+        #
+        # An allowlist of ids fails OPEN and silently: a page that is not listed
+        # is unprotected, and the config reads back as correct either way. Node
+        # ids are also assignment-order artifacts, so they drift on a rebuild.
+        #
+        # honeypot ships `unprotected_forms` already tuned (user_login_form,
+        # search_form, search_block_form, views_exposed_form,
+        # honeypot_settings_form), so this is the module's own intended shape.
+        #
+        # Verified on staging before production: /privacy-policy went 0 -> 1
+        # trap, blog articles 0 -> 1, /user/login stayed 0, /search stayed 200,
+        # and a human-timed POST (6s, over the 5s limit) still created a real
+        # submission.
+        protect_all_forms: true
+        # The list below is now redundant. Kept because it is harmless, explicit,
+        # and documents which forms were known to need protection. Do NOT extend
+        # it for new pages — protect_all_forms covers them.
+        form_settings:
+          webform_submission_membership_add_form: true
+          webform_submission_prejoin_add_form: true
+          # Tech Strategy Tool (#59; renamed in #70) — anonymous-submissable form with
+          # ~80 fields including 33 composite-multiples. Same trap pair as
+          # the other open forms; honeypot's adaptive time_limit raises
+          # past 5s on a same-IP trap-trip per CLAUDE.md gotcha.
+          webform_submission_tech_strategy_add_form: true
+          # newsletter_signup was never added here, and it shows: 107 rows from
+          # only 8 distinct addresses, arriving 40 in a day. Membership, which
+          # IS protected, took 11 submissions in the same window with no spam
+          # at all. Same trap pair, same 5s gate (#327).
+          #
+          # The plain id only covers the form on NON-Canvas routes (/calendar,
+          # /membership). Embedded in a Canvas page the form id becomes
+          # webform_submission_newsletter_signup_canvas_page_<ID>_add_form, one
+          # per page, and honeypot matches the id exactly. The newsletter form
+          # sits in the footer, so every Canvas page needs its own entry.
+          # Verified by rendering: before this, / and /blog carried zero traps
+          # while /membership carried two.
+          #
+          # BRITTLE BY CONSTRUCTION: a new Canvas page creates a new form id and
+          # is unprotected until it is listed here. The durable fix is a
+          # hook_form_alter matching the id prefix; this is the version that
+          # ships protection today. Tracked in #327.
+          webform_submission_newsletter_signup_add_form: true
+          webform_submission_newsletter_signup_canvas_page_9_add_form: true
+          webform_submission_newsletter_signup_canvas_page_10_add_form: true
+          webform_submission_newsletter_signup_canvas_page_11_add_form: true
+          webform_submission_newsletter_signup_canvas_page_12_add_form: true
+          webform_submission_newsletter_signup_canvas_page_13_add_form: true
+          webform_submission_newsletter_signup_canvas_page_14_add_form: true
+          webform_submission_newsletter_signup_canvas_page_15_add_form: true
+          webform_submission_newsletter_signup_canvas_page_16_add_form: true
+          webform_submission_newsletter_signup_canvas_page_17_add_form: true
+          webform_submission_newsletter_signup_canvas_page_18_add_form: true
+          webform_submission_newsletter_signup_canvas_page_19_add_form: true
+          webform_submission_newsletter_signup_canvas_page_20_add_form: true
+          webform_submission_newsletter_signup_canvas_page_21_add_form: true
+          webform_submission_newsletter_signup_canvas_page_22_add_form: true
+          webform_submission_newsletter_signup_canvas_page_23_add_form: true
+          webform_submission_newsletter_signup_canvas_page_24_add_form: true
+          webform_submission_newsletter_signup_canvas_page_25_add_form: true
+          webform_submission_newsletter_signup_canvas_page_26_add_form: true
+    # Notification mail carries NO submitted values (#327). the client, 2026-08-21:
+    # "The notification emails really don't need any data in them, they just
+    # need to say 'you've got a submission.'"
+    #
+    # The YAML in config/webform.webform.*.yml carries the same values, but that
+    # only reaches a FRESH install — recipe config is create-only, so on the
+    # deployed site the old handlers survive untouched. simpleConfigUpdate is
+    # the lever that actually lands it on production.
+    #
+    # SUBJECTS ARE IN SCOPE, not just bodies. prejoin put the submitter's email
+    # address in the subject and tech_strategy put contact_name there, where it
+    # travels through mail logs, spam filters and inbox previews.
+    #
+    # contact_form and newsletter_signup have NO config file in this repo (they
+    # ship from an upstream recipe), so this block is the only lever for them.
+    # newsletter_signup has no handlers at all, so there is nothing to patch.
+    #
+    # html:false because the body is a few lines and a URL; with html:true the
+    # newlines collapse into a single run-on line.
+    webform.webform.membership:
+      setProperties:
+        handlers.email_more_info.settings.subject: 'example.org: information request'
+        handlers.email_more_info.settings.body: |-
+          Someone asked for information about example.org.
+
+          Submission #[webform_submission:serial]
+          [webform_submission:url]
+
+          This notification contains no submitted details by design.
+        handlers.email_more_info.settings.html: false
+        handlers.email_updates.settings.subject: 'example.org: updates list request'
+        handlers.email_updates.settings.body: |-
+          Someone asked to be added to the updates list (max two per month).
+
+          Submission #[webform_submission:serial]
+          [webform_submission:url]
+
+          This notification contains no submitted details by design.
+        handlers.email_updates.settings.html: false
+        # This one carried the whole submission — street address, phone, date of
+        # birth — plus the applicant's full name in the subject.
+        handlers.email_join.settings.subject: 'example.org: new membership application'
+        handlers.email_join.settings.body: |-
+          A new membership application was submitted.
+
+          Submission #[webform_submission:serial]
+          [webform_submission:url]
+
+          This notification contains no submitted details by design.
+        handlers.email_join.settings.html: false
+    webform.webform.prejoin:
+      setProperties:
+        handlers.email_default.settings.subject: 'example.org: new pre-join'
+        handlers.email_default.settings.body: |-
+          A new pre-join was submitted.
+
+          Submission #[webform_submission:serial]
+          [webform_submission:url]
+
+          This notification contains no submitted details by design.
+        handlers.email_default.settings.html: false
+    # newsletter_signup was built through the admin UI, so it existed only in the
+    # database: no config file, no handlers, and 107 signups that notified nobody
+    # (#327). The file in config/ seeds a fresh install; this action is what
+    # reaches the already-built sites, because recipe config is create-only.
+    #
+    # `setProperties`, not `simpleConfigUpdate`: a webform is a config ENTITY, and
+    # simpleConfigUpdate on config entities is deprecated in 11.2 and throws in
+    # Drupal 12 (#334). The dotted paths are identical.
+    #
+    # `handlers` is a nested map, which replaces that whole subtree. That is what
+    # we want here and only because the live form has NO handlers — verified on
+    # production 2026-08-27, not assumed. Adding a handler by hand in the UI later
+    # would be silently reverted by this, so if that changes, merge instead.
+    webform.webform.newsletter_signup:
+      setProperties:
+        handlers:
+          email_notification:
+            id: email
+            handler_id: email_notification
+            label: 'Email: new newsletter signup'
+            notes: ''
+            status: true
+            conditions: {  }
+            weight: 0
+            settings:
+              states:
+                - completed
+              to_mail: membership@example.org
+              to_options: {  }
+              bcc_mail: ''
+              bcc_options: {  }
+              cc_mail: ''
+              cc_options: {  }
+              from_mail: _default
+              from_options: {  }
+              from_name: _default
+              reply_to: ''
+              return_path: ''
+              sender_mail: ''
+              sender_name: ''
+              subject: 'example.org: new newsletter signup'
+              body: |-
+                Someone signed up for the example.org newsletter.
+
+                Submission #[webform_submission:serial]
+                [webform_submission:url]
+
+                This notification contains no submitted details by design.
+              excluded_elements: {  }
+              ignore_access: false
+              exclude_empty: true
+              exclude_empty_checkbox: false
+              exclude_attachments: false
+              html: false
+              attachments: false
+              twig: false
+              theme_name: ''
+              parameters: {  }
+              debug: false
+
+    webform.webform.tech_strategy:
+      setProperties:
+        handlers.email_default.settings.subject: 'example.org: new Tech Strategy Tool submission'
+        handlers.email_default.settings.body: |-
+          A new Tech Strategy Tool submission was received.
+
+          Submission #[webform_submission:serial]
+          [webform_submission:url]
+
+          This notification contains no submitted details by design.
+        handlers.email_default.settings.html: false
+    # Breadcrumbs (#60.B) — easy_breadcrumb derives Home > Calendar >
+    # <title> from the URL path. After Task 10 (URL consolidation),
+    # the path segment "calendar" naturally produces the right middle
+    # crumb without any title-rewrite mapping.
+    easy_breadcrumb.settings:
+      simpleConfigUpdate:
+        replaced_titles: ''
+    # menu_breadcrumb (#68) — the config install file sets all keys on a fresh
+    # install, but on a deployed env menu_breadcrumb.settings already exists with
+    # the module's defaults (add_home: false, derived_active_trail: false) and the
+    # recipe config installer won't overwrite active config (CLAUDE.md gotcha).
+    # simpleConfigUpdate lands the two non-default keys that make the menu-trail
+    # breadcrumb render correctly: add_home (prepend a real <front> Home link,
+    # since the menu root is "Programs" not <front>) + derived_active_trail
+    # (route-aware trail resolution for the shared Canvas-page route). See the
+    # config/menu_breadcrumb.settings.yml comment for the full rationale.
+    menu_breadcrumb.settings:
+      simpleConfigUpdate:
+        add_home: true
+        derived_active_trail: true
+    # Admin can add/delete Calendar Subscriptions (#60.E) —
+    # the client's May 4 ask. `administer feeds` is the global perm that
+    # gates /admin/content/feed (create/edit/delete any feed entity
+    # regardless of type); `access feed overview` gates the listing
+    # itself. Granted to content_editor since the administrator role
+    # already has is_admin=true (which auto-grants every permission).
+    #
+    # the client (#105) — "can I just add an event directly to the
+    # Calendar?" The `event` content type already exists but
+    # content_editor couldn't create one. Grant create/edit/delete-own
+    # so the "Add event" button on /calendar (gated on `create event
+    # content`) is usable and an editor can maintain their own events.
+    user.role.content_editor:
+      grantPermissions:
+        - 'administer feeds'
+        - 'access feed overview'
+        - 'create event content'
+        - 'edit own event content'
+        - 'delete own event content'
+    # Append example.org interest checkboxes to the contact_form
+    # webform (shipped by drupal_cms_forms recipe; used as the pre-join
+    # form via the webform_block on the homepage).
+    webform.webform.contact_form:
+      setProperties:
+        elements: |-
+          name:
+            '#type': textfield
+            '#title': Name
+            '#required': true
+          email:
+            '#type': email
+            '#title': Email
+            '#required': true
+          interests:
+            '#type': checkboxes
+            '#title': 'I am interested in'
+            '#options':
+              membership: 'Becoming a member'
+              serious_site: 'A serious site (developer help)'
+              basic_site: 'A basic site (Nextcloud / CryptPad starter)'
+              facilitator_bank: 'Facilitator Bank'
+              lets_learn_linux: "Let's Learn Linux"
+              basic_drupal: 'Basic Drupal workshop'
+              nextcloud: 'Nextcloud workshop'
+              open_source_intro: 'Intro to Open Source workshop'
+              tech_for_leaders: 'Tech for Leaders workshop'
+              hack_sessions: 'Hack Sessions'
+          message:
+            '#type': textarea
+            '#title': Message
+          actions:
+            '#type': webform_actions
+            '#title': 'Submit button(s)'
+            '#submit__label': 'Pre-join'
+
+      # Notification mail carries no submitted values (#327). MERGED into this
+      # existing entry, not added as a second `webform.webform.contact_form:` key.
+      #
+      # CORRECTED 2026-08-22: an earlier version of this comment said a duplicate
+      # key "silently wins and drops the other action". It does not. Drupal parses
+      # this file with symfony/yaml, which THROWS on a duplicate mapping key:
+      #   ParseException: Duplicate key "webform.webform.contact_form" detected
+      # The recipe then fails to parse at all, which is the 2026-07-02 incident
+      # (#202 -> hotfix #203): site:install died and fresh-volume staging came up
+      # with an empty DB serving /core/install.php.
+      #
+      # The trap is that "silently wins" IS true of Python's yaml.safe_load, so a
+      # Python structural validator passes a file Drupal cannot read. Validate with
+      # a parser that rejects duplicates, or with symfony/yaml itself.
+        handlers.email.settings.subject: 'example.org: new contact message'
+        handlers.email.settings.body: |-
+          A new contact message was submitted.
+
+          Submission #[webform_submission:serial]
+          [webform_submission:url]
+
+          This notification contains no submitted details by design.
+        handlers.email.settings.html: false

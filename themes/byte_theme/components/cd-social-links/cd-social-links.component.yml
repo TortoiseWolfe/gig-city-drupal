@@ -1,0 +1,47 @@
+"$schema": "https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json"
+name: CD Social Links
+group: example.org
+status: stable
+description: |
+  A footer icon strip linking out to the co-op's social profiles (#63,
+  the client). Renders a Phosphor brand icon per platform, each an
+  external link (target=_blank rel=noopener). Every URL is OPTIONAL — a
+  platform whose URL is empty is skipped, so the strip only shows the
+  accounts that actually exist. Designed for the footer's "Branding &
+  Social" (footer_first) slot; placed there via post_install.php. Mirrors
+  the existing menu--social.html.twig styling (social-menu classes) so it
+  matches the rest of the theme. Keep the JSON-LD Organization.sameAs[] in
+  html.html.twig in sync with whichever URLs are set here.
+props:
+  type: object
+  properties:
+    heading:
+      type: string
+      title: Strip heading (optional, e.g. "Follow us")
+      default: ""
+      examples:
+        - "Follow us"
+    facebook_url:
+      type: string
+      title: Facebook profile URL (optional)
+      default: ""
+      examples:
+        - "https://www.facebook.com/example.org"
+    linkedin_url:
+      type: string
+      title: LinkedIn profile URL (optional)
+      default: ""
+      examples:
+        - "https://www.linkedin.com/company/gigcity-digital/"
+    mastodon_url:
+      type: string
+      title: Mastodon profile URL (optional)
+      default: ""
+      examples:
+        - "https://toot.example.org/"
+    substack_url:
+      type: string
+      title: Substack / newsletter URL (optional)
+      default: ""
+      examples:
+        - "https://eduity.substack.com/"

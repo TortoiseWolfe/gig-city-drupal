@@ -1,0 +1,23 @@
+name: Byte
+type: theme
+"base theme": false
+libraries:
+  - byte_theme/global
+  - byte_theme/external-links
+logo: logo.png
+description: "Front-end theme for the Byte site template."
+core_version_requirement: ^11.3
+generator: "mercury:1.0.0-beta1"
+regions:
+  content: Content
+  header: Header
+  footer: Footer
+dependencies:
+  - "canvas:canvas"
+  - "cva:cva"
+  - "drupal:file"
+
+# Information added by Drupal.org packaging script on 2026-02-18
+version: "1.0.3"
+project: "byte_theme"
+datestamp: 1778198400

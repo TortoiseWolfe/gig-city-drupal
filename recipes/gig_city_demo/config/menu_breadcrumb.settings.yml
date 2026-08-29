@@ -1,0 +1,29 @@
+# menu_breadcrumb config (#68). Walks the main-menu trail to build breadcrumbs
+# (Home → Programs → Tech for Leaders → …), fixing easy_breadcrumb's URL-path
+# parent-skipping. Key non-default values:
+#   add_home: true            — the menu root is "Programs", not <front>, so
+#                               without this the trail starts at Programs and the
+#                               theme renders it as the Home icon (no real Home
+#                               link). add_home prepends a proper <front> link.
+#   derived_active_trail: true — build the trail from a routeMatch-aware
+#                               MenuActiveTrail so Canvas-page routes
+#                               (entity.canvas_page.canonical, all sharing one
+#                               route) resolve their specific menu ancestor chain.
+# determine_menu + menu_breadcrumb_menus.main.enabled drive the main-menu walk.
+determine_menu: true
+disable_admin_page: true
+append_current_page: true
+current_page_as_link: false
+stop_on_first_match: false
+append_member_page: false
+member_page_as_link: false
+remove_home: false
+add_home: true
+front_title: 0
+exclude_empty_url: false
+exclude_disabled_menu_items: false
+derived_active_trail: true
+menu_breadcrumb_menus:
+  main:
+    enabled: 1
+    weight: -10

@@ -1,0 +1,40 @@
+{#
+/**
+ * @file
+ * cd-calendar-river — vertical Tennessee River timeline (recipe 04).
+ * Visual reference: docs/mockups/gigcity/index.html (.cal-river).
+ */
+#}
+<section class="cd-cal">
+  <div class="cd-cal__intro">
+    <p>{{ intro }}</p>
+  </div>
+
+  <div class="cd-cal__river" aria-label="Upcoming events">
+    {% for n in [1, 2, 3] %}
+      {% set m = attribute(_context, 'e' ~ n ~ '_month') %}
+      {% set d = attribute(_context, 'e' ~ n ~ '_day') %}
+      {% set w = attribute(_context, 'e' ~ n ~ '_weekday') %}
+      {% set title = attribute(_context, 'e' ~ n ~ '_title') %}
+      {% set source = attribute(_context, 'e' ~ n ~ '_source') %}
+      {% set who = attribute(_context, 'e' ~ n ~ '_who') %}
+      {% set time = attribute(_context, 'e' ~ n ~ '_time') %}
+      {% set place = attribute(_context, 'e' ~ n ~ '_place') %}
+      <article class="cd-cal__event">
+        <div class="cd-cal__date">
+          <span class="cd-cal__month">{{ m }}</span>
+          <span class="cd-cal__day">{{ d }}</span>
+          <span class="cd-cal__weekday">{{ w }}</span>
+        </div>
+        <div class="cd-cal__info">
+          <h4 class="cd-cal__title">{{ title }}</h4>
+          <div class="cd-cal__who"><span class="cd-cal__src">{{ source }}</span>{{ who }}</div>
+        </div>
+        <div class="cd-cal__time">
+          {{ time }}
+          <span class="cd-cal__place">{{ place }}</span>
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+</section>

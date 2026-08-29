@@ -1,0 +1,36 @@
+{#
+/**
+ * @file
+ * cd-feature-grid — three-card asymmetric cascade (recipe 05).
+ * Visual reference: docs/mockups/gigcity/index.html (.section §02).
+ * Icons: themes/byte_theme/icons/cd/<icon>.svg loaded inline via source().
+ */
+#}
+<section class="cd-fg">
+  <div class="cd-fg__head">
+    <div class="cd-fg__label">{{ section_label }}</div>
+    <h2 class="cd-fg__heading">{{ section_heading|cd_inline_html }}</h2>
+    <p class="cd-fg__intro">{{ section_intro }}</p>
+  </div>
+
+  <div class="cd-fg__grid">
+    {% for n in [1, 2, 3] %}
+      {% set id = attribute(_context, 'c' ~ n ~ '_id') %}
+      {% set icon = attribute(_context, 'c' ~ n ~ '_icon') %}
+      {% set title = attribute(_context, 'c' ~ n ~ '_title') %}
+      {% set body = attribute(_context, 'c' ~ n ~ '_body') %}
+      {% set link_label = attribute(_context, 'c' ~ n ~ '_link_label') %}
+      {% set link_href = attribute(_context, 'c' ~ n ~ '_link_href') %}
+      <article class="cd-fg__card cd-fg__card--{{ n }}" data-cd-id="{{ id }}">
+        <span class="cd-fg__card-id">{{ id }}</span>
+        <span class="cd-fg__card-dot" aria-hidden="true"></span>
+        <span class="cd-fg__icon">
+          {{ source('@byte_theme/icons/cd/' ~ icon ~ '.svg') }}
+        </span>
+        <h3 class="cd-fg__card-title">{{ title }}</h3>
+        <p class="cd-fg__card-body">{{ body }}</p>
+        <a class="cd-fg__more" href="{{ link_href|cd_safe_href }}">{{ link_label }}</a>
+      </article>
+    {% endfor %}
+  </div>
+</section>

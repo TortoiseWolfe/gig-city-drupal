@@ -1,0 +1,60 @@
+{#
+  Icon component using SVG icons from the Phosphor icon pack.
+
+  @param icon (string) - The icon ID from the Phosphor icon library (e.g., 'rocket', 'arrow-right')
+  @param icon_size (string) - Size enum: 'extra-small', 'small', 'medium', 'large', 'extra-large'
+  @param icon_color (string) - Optional color value (defaults to 'currentColor')
+  @param alt (string) - Optional alt text for accessibility (leave empty for decorative icons)
+#}
+
+{% set size_map = {
+  'extra-extra-small': 16,
+  'extra-small': 20,
+  small: 24,
+  medium: 32,
+  large: 48,
+  'extra-large': 64
+} %}
+
+{% set resolved_size = size_map[icon_size]|default(size_map['small']) %}
+
+{# TAILWIND'S SCANNER IS A STATIC TEXT SCANNER. It reads these files looking for
+   literal class names and never evaluates Twig, so a class assembled by
+   interpolation produces no CSS at all.
+
+   This used to read `class="min-w:{{ resolved_size }}"`, which was broken twice
+   over: `min-w:` is not valid Tailwind (the separator is a dash, not a colon), and
+   even written correctly as `min-w-{{ resolved_size }}` it would still have emitted
+   nothing, because the scanner cannot see through the interpolation. Verified
+   against the compiled bundle: `min-w\:` appeared 0 times.
+
+   The effect was sitewide and silent. Every icon on the site lost its min-width
+   floor, so an icon could be squeezed to nothing in any tight flex row, including
+   the navbar search button in the component that overflows in #306.
+
+   So every class must appear LITERALLY below. Keyed on the same px values as
+   size_map above so the two cannot drift apart unnoticed; Tailwind's spacing scale
+   is 0.25rem per step, hence 16px is min-w-4 and 64px is min-w-16. #}
+{% set min_w_map = {
+  16: 'min-w-4',
+  20: 'min-w-5',
+  24: 'min-w-6',
+  32: 'min-w-8',
+  48: 'min-w-12',
+  64: 'min-w-16'
+} %}
+{% set min_w_class = min_w_map[resolved_size]|default('min-w-6') %}
+
+<div class="{{ min_w_class }}">
+  {{
+    icon(
+      'phosphor',
+      icon,
+      {
+        size: resolved_size,
+        color: icon_color|default('currentColor'),
+        alt: alt|default('')
+      }
+    )
+  }}
+</div>

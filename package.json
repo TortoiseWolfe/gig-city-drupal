@@ -1,0 +1,30 @@
+{
+  "name": "gigcity-digital",
+  "version": "1.0.0",
+  "description": "example.org — Drupal CMS 2 (Drupal 11 + Byte + Gin) site for the Gig City digital co-op (an Eduity, LLC initiative).",
+  "main": "index.js",
+  "directories": {
+    "doc": "docs",
+    "test": "tests"
+  },
+  "scripts": {
+    "test": "echo 'Tests run via Make targets inside Docker — see Makefile: make test-local, make test-staging, make test-production' && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/TortoiseWolfe/gig-city-drupal.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/TortoiseWolfe/gig-city-drupal/issues"
+  },
+  "homepage": "https://github.com/TortoiseWolfe/gig-city-drupal#readme",
+  "devDependencies": {
+    "@axe-core/playwright": "^4.10.2",
+    "@playwright/test": "^1.58.2",
+    "tsx": "^4.21.0"
+  }
+}

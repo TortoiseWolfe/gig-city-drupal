@@ -1,0 +1,141 @@
+/**
+ * @file cd-mini-card-grid.tailwind.css
+ * Small icon-card grid for Programs / Workshops (recipe 07b).
+ */
+
+.cd-mcg {
+  position: relative;
+  padding: 64px 0;
+  /* Anchor offset now global — html scroll-padding-top + anchor-offset.js (#212). */
+}
+
+.cd-mcg__eyebrow {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--cd-grid-teal);
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.cd-mcg__eyebrow::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--cd-bridge-copper);
+  flex-shrink: 0;
+}
+
+.cd-mcg__heading {
+  font-family: var(--font-serif);
+  font-weight: 500;
+  font-size: clamp(32px, 3.6vw, 52px);
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+  margin: 0 0 18px;
+  color: var(--cd-river-slate);
+  font-variation-settings: "opsz" 96, "SOFT" 30;
+  font-feature-settings: "ss01", "liga";
+  max-width: 22ch;
+}
+.cd-mcg__heading em {
+  font-style: italic;
+  font-weight: 400;
+  color: var(--cd-grid-teal);
+  font-variation-settings: "opsz" 96, "SOFT" 60;
+}
+
+.cd-mcg__intro {
+  max-width: 56ch;
+  font-size: 18px;
+  line-height: 1.55;
+  color: var(--cd-river-slate);
+  opacity: 0.85;
+  margin: 0 0 36px;
+}
+
+.cd-mcg__grid {
+  display: grid;
+  /* Cards size to ~280-340px each — 1fr would stretch a 2-card row to
+     full width and leave the title hanging in too much whitespace. */
+  grid-template-columns: repeat(auto-fit, minmax(260px, 340px));
+  gap: 18px;
+  margin-top: 32px;
+}
+
+.cd-mcg__card {
+  position: relative;
+  display: grid;
+  grid-template-columns: 48px 1fr auto;
+  grid-template-rows: auto auto;
+  column-gap: 16px;
+  row-gap: 4px;
+  align-items: center;
+  padding: 20px 22px;
+  background: #ffffff;
+  border: 1px solid rgba(10, 77, 140, 0.18);
+  border-radius: 6px;
+  text-decoration: none;
+  color: var(--cd-river-slate);
+  transition: transform 220ms cubic-bezier(.2,.7,.3,1),
+              border-color 200ms,
+              box-shadow 200ms;
+}
+.cd-mcg__card:hover {
+  transform: translateY(-2px);
+  border-color: var(--cd-grid-teal);
+  box-shadow: 0 1px 0 rgba(10, 77, 140, 0.18),
+              0 8px 22px -10px rgba(26, 37, 47, 0.18),
+              0 0 0 4px rgba(13, 115, 119, 0.10);
+}
+
+.cd-mcg__icon {
+  grid-row: 1 / span 2;
+  display: block;
+  width: 40px;
+  height: 40px;
+  color: var(--cd-fiber-blue);
+}
+.cd-mcg__icon svg { width: 100%; height: 100%; display: block; }
+
+.cd-mcg__title {
+  font-family: var(--font-serif);
+  font-weight: 600;
+  font-size: 20px;
+  letter-spacing: -0.012em;
+  color: var(--cd-river-slate);
+  font-variation-settings: "opsz" 28, "SOFT" 30;
+  align-self: end;
+  line-height: 1.2;
+}
+
+.cd-mcg__subhead {
+  grid-column: 2 / span 2;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  color: var(--cd-river-slate);
+  opacity: 0.78;
+  align-self: start;
+  line-height: 1.45;
+}
+
+.cd-mcg__arrow {
+  font-family: var(--font-mono);
+  font-size: 18px;
+  color: var(--cd-bridge-copper);
+  align-self: center;
+  transition: transform 180ms;
+}
+.cd-mcg__card:hover .cd-mcg__arrow {
+  transform: translateX(4px);
+  color: var(--cd-grid-teal);
+}
+
+@media (max-width: 480px) {
+  .cd-mcg__grid { grid-template-columns: 1fr; gap: 14px; }
+  .cd-mcg__card { padding: 16px 18px; }
+  .cd-mcg__icon { width: 36px; height: 36px; }
+}

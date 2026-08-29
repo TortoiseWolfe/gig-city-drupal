@@ -1,0 +1,207 @@
+/**
+ * @file cd-prejoin-form.tailwind.css
+ * Markup-only pre-join CTA (recipe 07d).
+ */
+
+.cd-pjf {
+  position: relative;
+  padding: 80px 0;
+  /* Anchor offset now global — html scroll-padding-top + anchor-offset.js (#212). */
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  gap: 56px;
+  align-items: center;
+
+  /* Inherited by every descendant, which is the point: any long unbreakable
+     token in this component would otherwise paint outside its box at narrow
+     widths and scroll the whole page sideways.
+
+     This is the SECOND half of the 320px reflow fix, and the half I initially
+     missed. Correcting the media query below to `minmax(0, 1fr)` fixed the grid
+     TRACK — measured, the column correctly resolves to 288px and the heading's
+     box is 288px wide. The page still overflowed by exactly the same 17px,
+     because a 305px-wide word with no break opportunity ("example.org")
+     renders outside a contained box. Sizing the track and wrapping the text are
+     two different problems and both had to be solved.
+
+     Cosmetic tradeoff, accepted deliberately: at 320px the brand token breaks
+     mid-word rather than at the period. CSS offers no reliable way to prefer a
+     break after "." here, and a mid-word break is a far smaller problem than a
+     horizontally scrolling page, which is a WCAG 1.4.10 failure. */
+  overflow-wrap: break-word;
+}
+
+.cd-pjf__head { padding-right: 16px; }
+
+.cd-pjf__eyebrow {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--cd-grid-teal);
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.cd-pjf__eyebrow::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--cd-bridge-copper);
+  flex-shrink: 0;
+}
+
+.cd-pjf__heading {
+  font-family: var(--font-serif);
+  font-weight: 500;
+  font-size: clamp(36px, 4vw, 60px);
+  line-height: 1.0;
+  letter-spacing: -0.025em;
+  margin: 0 0 18px;
+  color: var(--cd-river-slate);
+  font-variation-settings: "opsz" 96, "SOFT" 30;
+}
+.cd-pjf__heading em {
+  font-style: italic;
+  font-weight: 400;
+  color: var(--cd-grid-teal);
+  font-variation-settings: "opsz" 96, "SOFT" 60;
+}
+
+.cd-pjf__intro {
+  font-family: var(--font-sans);
+  font-size: 17px;
+  line-height: 1.55;
+  color: var(--cd-river-slate);
+  opacity: 0.85;
+  margin: 0;
+  max-width: 48ch;
+}
+
+/* Card — illuminated panel echoing the spec card from cd-hero */
+.cd-pjf__card {
+  background: linear-gradient(165deg, #ffffff, var(--cd-limestone));
+  border: 1px solid rgba(10, 77, 140, 0.18);
+  border-radius: 8px;
+  padding: 28px 28px 24px;
+  position: relative;
+  box-shadow: 0 1px 0 rgba(10, 77, 140, 0.18),
+              0 16px 36px -18px rgba(26, 37, 47, 0.18);
+}
+
+.cd-pjf__status {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--cd-grid-teal);
+  margin-bottom: 20px;
+}
+.cd-pjf__pulse {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--cd-signal-green);
+  box-shadow: 0 0 0 0 rgba(122, 182, 72, 0.65), 0 0 10px rgba(122, 182, 72, 0.6);
+  animation: cd-pjf-pulse 2.4s infinite;
+  flex-shrink: 0;
+}
+@keyframes cd-pjf-pulse {
+  0%   { box-shadow: 0 0 0 0 rgba(122, 182, 72, 0.65), 0 0 10px rgba(122, 182, 72, 0.6); }
+  70%  { box-shadow: 0 0 0 12px rgba(122, 182, 72, 0), 0 0 10px rgba(122, 182, 72, 0.6); }
+  100% { box-shadow: 0 0 0 0 rgba(122, 182, 72, 0), 0 0 10px rgba(122, 182, 72, 0.6); }
+}
+@media (prefers-reduced-motion: reduce) { .cd-pjf__pulse { animation: none; } }
+
+.cd-pjf__label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--cd-grid-teal);
+  display: block;
+  margin-bottom: 8px;
+}
+
+.cd-pjf__row {
+  display: flex;
+  gap: 0;
+  border: 1px solid rgba(10, 77, 140, 0.30);
+  border-radius: 6px;
+  background: #ffffff;
+  overflow: hidden;
+  transition: border-color 200ms, box-shadow 200ms;
+}
+.cd-pjf__row:focus-within {
+  border-color: var(--cd-grid-teal);
+  box-shadow: 0 0 0 4px rgba(13, 115, 119, 0.18);
+}
+
+.cd-pjf__input {
+  flex: 1 1 auto;
+  border: 0;
+  background: transparent;
+  padding: 14px 16px;
+  font-family: var(--font-sans);
+  font-size: 15px;
+  color: var(--cd-river-slate);
+  outline: none;
+  min-width: 0;
+}
+.cd-pjf__input::placeholder { color: var(--cd-river-slate); opacity: 0.45; }
+
+.cd-pjf__btn {
+  flex: 0 0 auto;
+  /* White-on-copper at the standard hue is 3.79:1 — fails AA for 14px
+     text. Use the deep variant (white-on-deep = 6.23:1, AA-clean). */
+  background: var(--cd-bridge-copper-deep);
+  color: #ffffff;
+  border: 0;
+  padding: 0 22px;
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: 14px;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition: background 160ms, transform 200ms;
+}
+.cd-pjf__btn:hover {
+  background: var(--cd-fiber-blue);
+  transform: translateY(-1px);
+}
+.cd-pjf__btn:active { transform: translateY(0); }
+
+.cd-pjf__fineprint {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  color: var(--cd-river-slate);
+  /* WCAG AA: cd-river-slate (#4A5462) on limestone (#f5f1eb) needs
+     opacity ≥ ~0.8 to clear the 4.5:1 ratio at 12px. The previous
+     0.65 produced 3.73:1 — surfaced by axe-core on /prejoin during
+     #61 verification. 0.8 retains the "fine print" de-emphasis
+     while passing AA. */
+  opacity: 0.8;
+  margin: 14px 0 0;
+}
+
+@media (max-width: 900px) {
+  /* minmax(0, 1fr), never a bare 1fr — matches the desktop rule at :11.
+     A bare `1fr` track has an automatic minimum size of min-content, so the
+     column cannot shrink below the longest unbreakable word in it, and the
+     grid pushes past the viewport instead of wrapping. Measured on production
+     at 320px before this fix: scrollWidth 337 vs clientWidth 320, a WCAG
+     1.4.10 reflow failure caught by tests/e2e/accessibility.spec.ts:339.
+
+     It surfaced on production and not staging only because of the client's
+     copy: "Help make <em>example.org</em>" has a ~321px min-content
+     width at this font size, where staging's "Pre-join the <em>co-op</em>"
+     has no long token. The copy exposed it; the bug was ours, and any
+     sufficiently long word would have triggered it. */
+  .cd-pjf { grid-template-columns: minmax(0, 1fr); gap: 36px; padding: 56px 0; }
+  .cd-pjf__head { padding-right: 0; }
+}

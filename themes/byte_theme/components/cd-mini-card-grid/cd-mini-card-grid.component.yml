@@ -1,0 +1,115 @@
+"$schema": "https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json"
+name: CD Mini Card Grid
+group: example.org
+status: stable
+description: |
+  Up to 4 small icon-cards in a responsive grid. Each card has an
+  icon (from themes/byte_theme/icons/cd/), title, optional 1-line
+  subhead, and link target. Used to replace bulleted-list sections
+  like Programs and Workshops with visual mini-cards.
+  Recipe 07b in the Gig City series.
+props:
+  type: object
+  required:
+    - eyebrow
+    - heading
+  properties:
+    eyebrow:
+      type: string
+      title: Drafting eyebrow
+      default: "Section 04 · Programs"
+      examples:
+        - "Section 04 · Programs"
+    heading:
+      type: string
+      title: Heading (HTML allowed)
+      default: "Programs"
+      examples:
+        - "Programs"
+    intro:
+      type: string
+      title: Intro paragraph (optional)
+      default: ""
+      examples:
+        - "Hands-on programs for Gig City's tech community."
+    anchor_id:
+      type: string
+      title: Anchor id (optional)
+      default: ""
+      examples:
+        - "programs"
+
+    # Card 1
+    c1_icon:
+      type: string
+      title: Card 1 — icon name (under icons/cd/, no extension)
+      default: "handshake-bridge"
+      examples: ["handshake-bridge"]
+    c1_title:
+      type: string
+      title: Card 1 — title
+      default: "Card title"
+      examples: ["Facilitator Bank"]
+    c1_subhead:
+      type: string
+      title: Card 1 — 1-line subhead (optional)
+      default: ""
+    c1_href:
+      type: string
+      title: Card 1 — link href
+      default: "#"
+      examples: ["/programs/facilitator-bank"]
+
+    # Card 2
+    c2_icon:
+      type: string
+      title: Card 2 — icon name
+      default: ""
+    c2_title:
+      type: string
+      title: Card 2 — title
+      default: ""
+    c2_subhead:
+      type: string
+      title: Card 2 — subhead
+      default: ""
+    c2_href:
+      type: string
+      title: Card 2 — href
+      default: ""
+
+    # Card 3
+    c3_icon:
+      type: string
+      title: Card 3 — icon name
+      default: ""
+    c3_title:
+      type: string
+      title: Card 3 — title
+      default: ""
+    c3_subhead:
+      type: string
+      title: Card 3 — subhead
+      default: ""
+    c3_href:
+      type: string
+      title: Card 3 — href
+      default: ""
+
+    # Card 4
+    c4_icon:
+      type: string
+      title: Card 4 — icon name
+      default: ""
+    c4_title:
+      type: string
+      title: Card 4 — title
+      default: ""
+    c4_subhead:
+      type: string
+      title: Card 4 — subhead
+      default: ""
+    c4_href:
+      type: string
+      title: Card 4 — href
+      default: ""

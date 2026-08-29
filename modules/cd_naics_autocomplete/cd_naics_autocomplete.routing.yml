@@ -1,0 +1,8 @@
+cd_naics_autocomplete.autocomplete:
+  path: '/naics/autocomplete'
+  defaults:
+    _controller: '\Drupal\cd_naics_autocomplete\Controller\NaicsAutocompleteController::handle'
+  requirements:
+    # Public form is anonymous-accessible; the endpoint only reads static
+    # public-domain reference data, so anonymous access is correct.
+    _access: 'TRUE'

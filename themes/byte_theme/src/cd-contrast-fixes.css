@@ -1,0 +1,94 @@
+/**
+ * WCAG-AA contrast fixes for upstream Byte theme regressions.
+ *
+ * Measured 2026-05-04 via tests/e2e/probe-find-invisible-text.spec.ts:
+ *
+ *   BODY: 64 of N text elements failed WCAG AA (< 4.5:1 contrast)
+ *     - <li> and <strong> inside <ul> in `byte_theme:text` `inverted`
+ *       wrappers compute color=rgb(245,241,235) (limestone) on
+ *       bg=rgb(245,241,235) (limestone) — 1:1, fully invisible.
+ *     - Root cause: upstream Byte's text component sets
+ *       text-background on the wrapper. The base.css `p { color: dark }`
+ *       rule overrides for paragraphs, but <li> and <strong> have no
+ *       such override, so they inherit the limestone wrapper color.
+ *
+ *   NAVBAR HOVER: 17 of 19 links failed WCAG AA on :hover
+ *     - Top-level: text-foreground (dark slate) on bg-primary/85
+ *       (light blue) = 2.02:1
+ *     - Dropdown: text-foreground (dark slate) on bg-primary (dark
+ *       blue) = 1.28:1
+ *     - Root cause: upstream Byte pairs bg-primary with text-foreground
+ *       on hover, but every other use of bg-primary in the theme pairs
+ *       with text-primary-foreground (white).
+ *
+ * Strategy: minimal, narrow overrides that touch ONLY the elements the
+ * probe identified. Re-run the probe after any change to this file to
+ * confirm the fix takes effect — see comments below for verification.
+ */
+
+@layer utilities {
+  /* ----- Body text ----- */
+
+  /* List items inside the byte_theme:text inverted variant. The wrapper
+     sets `color: var(--background)` (limestone), `<p>` is overridden by
+     base.css to dark, but `<li>` (and `<strong>` directly inside it)
+     keeps the limestone color and renders invisibly. Force dark text
+     to match the paragraph color. Note: this assumes the inverted
+     variant is rendered on a LIGHT background (which it is in our
+     blog-post layout — the wrapper is offset from a dark
+     `text-accent-foreground` parent <section>, but the actual
+     rendered context is on the limestone page bg). If a future page
+     truly puts the wrapper on a dark bg, override this rule there. */
+  .text-background li,
+  .text-background li strong,
+  .text-background li em,
+  .text-background li b,
+  .text-background li i {
+    color: var(--cd-river-slate);
+  }
+  /* Same fix applies to <strong>/<em> directly inside <p> in inverted
+     wrappers — in case any of those got hit. */
+  .text-background p strong,
+  .text-background p em,
+  .text-background p b,
+  .text-background p i {
+    color: inherit;
+  }
+
+  /* ----- Navbar hover ----- */
+
+  /* Top-level navbar items: main.css ~L833 sets
+     `li[data-level="1"] > a[data-level="1"] { color: var(--foreground) }`
+     (added previously to fix axe-core resting-state contrast). That rule
+     wins on hover too because of source order (it lives in main.css after
+     this file is @imported), leaving dark slate text on dark blue
+     background = 1.28:1.
+     Bump specificity by prefixing with `.navbar` (one extra class)
+     so the rule wins regardless of source order. */
+  .navbar li[data-level="1"] > a[data-level="1"]:hover,
+  .navbar li[data-level="1"] > a[data-level="1"]:focus,
+  .navbar li[data-level="1"] > span[data-level="1"]:hover,
+  .navbar li[data-level="1"] > span[data-level="1"]:focus {
+    color: var(--primary-foreground);
+  }
+
+  /* Dropdown items: upstream sets `bg-primary text-foreground` on hover,
+     resulting in 1.28:1 dark-on-dark. Use white text instead, matching
+     the convention every other bg-primary use in the theme follows. */
+  .menu-dropdown a:hover,
+  .menu-dropdown a:focus {
+    color: var(--primary-foreground);
+  }
+}
+
+/*
+ * Verification:
+ *   make theme-build
+ *   docker compose exec -T php drush cr
+ *   docker run --rm ... mcr.microsoft.com/playwright:... \
+ *     npx playwright test tests/e2e/probe-find-invisible-text.spec.ts
+ *
+ * Expected after this file lands:
+ *   Body fails: 0 (down from 64)
+ *   Navbar hover fails: 0 (down from 17)
+ */

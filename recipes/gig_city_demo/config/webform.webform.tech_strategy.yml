@@ -1,0 +1,908 @@
+langcode: en
+status: open
+dependencies:
+  enforced:
+    module:
+      - webform
+open: null
+close: null
+weight: 0
+uid: 0
+template: false
+archive: false
+id: tech_strategy
+title: 'Tech Strategy Tool'
+description: "<p>Tech for Leaders Tech Strategy Tool (renamed from 'Strategic Planning Tool' per #70) — a structured self-assessment of your organization's tech stack, value chain, and future-state needs. Demo Admin's tool, hosted on example.org.</p>"
+categories: {  }
+elements: |
+  intro:
+    '#type': webform_markup
+    '#markup': |
+      <p>This tool walks you through a structured self-analysis of your organization — your stakeholders, your strategic considerations, your current tech stack, and the value chain activities those technologies support. The goal is to surface issues, needs, opportunities, and resources across the eight major activity areas of your business, and to sketch a future state.</p>
+      <p>You don't need an account. You can save your responses by submitting the form at the end; we don't autosave. Allow yourself 30–60 minutes; sections collapse so you can focus on one at a time. There are no required fields beyond your name and email.</p>
+
+  section_organization:
+    '#type': webform_section
+    '#title': 'Your organization'
+    '#title_tag': h2
+    organization_name:
+      '#type': textfield
+      '#title': 'Organization'
+      '#description': 'The legal or operating name of the organization you''re assessing.'
+    contact_name:
+      '#type': textfield
+      '#title': 'Your name'
+      '#required': true
+    contact_email:
+      '#type': email
+      '#title': 'Your email'
+      '#required': true
+      '#description': "We'll only use this to follow up about your analysis."
+    contact_role:
+      '#type': textfield
+      '#title': 'Your role'
+    organization_purpose:
+      '#type': textarea
+      '#title': 'Purpose'
+      '#description': "What is your organization's overall value proposition or purpose? Why does it exist? Why do your customers or supporters give you money? State it as clearly and succinctly as possible."
+      '#rows': 3
+    organization_sector:
+      '#type': textfield
+      '#title': 'Sector'
+      '#description': 'Start typing a NAICS code or industry name (e.g. 541 or "professional") and pick from the list. 3-digit code preferred.'
+      '#autocomplete_route_name': cd_naics_autocomplete.autocomplete
+
+  section_stakeholders:
+    '#type': webform_section
+    '#title': 'Your stakeholders'
+    '#title_tag': h2
+    stakeholders_intro:
+      '#type': webform_markup
+      '#markup': "<p>Who depends on you, and on whom do you depend?</p>"
+    customers:
+      '#type': textarea
+      '#title': 'Customers'
+      '#description': 'Who buys from you or receives the service?'
+      '#rows': 3
+    customer_sectors:
+      '#type': textfield
+      '#title': 'Customer sector(s)'
+      '#description': 'What industry sectors or types of customers do you serve? Start typing a NAICS code or industry name and pick from the list.'
+      '#autocomplete_route_name': cd_naics_autocomplete.autocomplete
+    other_stakeholders:
+      '#type': textarea
+      '#title': 'Other stakeholders'
+      '#description': 'Funders, partners, regulators, suppliers, communities — anyone with a meaningful interest in the organization.'
+      '#rows': 3
+
+  section_strategic:
+    '#type': webform_section
+    '#title': 'Strategic considerations'
+    '#title_tag': h2
+    core_products:
+      '#type': textarea
+      '#title': 'Core products and/or services'
+      '#rows': 3
+    major_goals:
+      '#type': textarea
+      '#title': 'Major goals'
+      '#rows': 3
+    major_goals_list:
+      '#type': webform_custom_composite
+      '#title': 'Major goals (with identifiers)'
+      '#description': 'List each major goal on its own row and give it a short identifier (G1, G2, …). You can tag each value-chain objective further down with the identifier(s) it supports.'
+      '#multiple__add_more_input_label': 'Add another goal'
+      '#multiple__empty_items': 1
+      '#multiple': 8
+      '#element':
+        goal_id:
+          '#type': select
+          '#title': 'ID'
+          '#options': tech_strategy_goals
+          '#empty_option': '- ID -'
+          '#help': 'Pick this goal''s identifier (G1–G8). Use each one once.'
+        goal_text:
+          '#type': textfield
+          '#title': 'Goal'
+          '#placeholder': 'Describe the goal'
+    major_costs_risks:
+      '#type': textarea
+      '#title': 'Major costs and risks'
+      '#rows': 3
+    market_trends:
+      '#type': textarea
+      '#title': 'Market trends'
+      '#description': 'What''s shifting in the world your organization operates in?'
+      '#rows': 3
+    customization_needs:
+      '#type': textarea
+      '#title': 'Customization needs or opportunities'
+      '#rows': 3
+    unexpected_results:
+      '#type': textarea
+      '#title': 'Unexpected results'
+      '#description': 'Surprises — good or bad — in the last year.'
+      '#rows': 3
+
+  # NOTE: machine key kept as section_stack_assessment (renaming it would orphan
+  # submission data + break references); only the visible #title is "analysis" (#70).
+  section_stack_assessment:
+    '#type': webform_section
+    '#title': 'Complete stack analysis'
+    '#title_tag': h2
+    stack_intro:
+      '#type': webform_markup
+      '#markup': "<p>The resources available for achieving your purpose, broken into key resources and key technologies.</p>"
+
+    assets_subsection:
+      '#type': webform_section
+      '#title': 'Key resources'
+      '#title_tag': h3
+      capabilities:
+        '#type': textarea
+        '#title': 'Capabilities'
+        '#description': 'Skills, knowledge, methods your organization has.'
+        '#rows': 3
+      equipment:
+        '#type': textarea
+        '#title': 'Equipment'
+        '#rows': 3
+      facilities:
+        '#type': textarea
+        '#title': 'Facilities'
+        '#rows': 3
+
+    key_technologies_subsection:
+      '#type': webform_section
+      '#title': 'Key technologies'
+      '#title_tag': h3
+      key_technologies_intro:
+        '#type': webform_markup
+        '#markup': |
+          <p>List the digital technologies your organization uses. For each, indicate the functional area(s) it supports and rate it on a 1–5 scale for usability (how easy it is to use) and usefulness (how much value it delivers).</p>
+          <p>1 = least, 5 = most. Click "Add another row" to add more technologies.</p>
+      key_technologies:
+        '#type': webform_custom_composite
+        '#title': 'Technologies in use'
+        '#title_display': invisible
+        '#multiple__add_more_input_label': 'Add another technology'
+        '#multiple__empty_items': 1
+        '#element':
+          product_type:
+            '#type': select
+            '#title': 'Functional Area'
+            '#options':
+              all_functional_areas: 'All functional areas'
+              administer_manage: 'Administer & Manage'
+              buy_hire: 'Buy & Hire'
+              inbound_logistics: 'Inbound Logistics'
+              produce_provide: 'Produce & Provide'
+              outbound_logistics: 'Outbound Logistics'
+              sell_market: 'Sell & Market'
+              support_customers: 'Support Customers'
+              support_operations: 'Support Operations'
+          product_name:
+            '#type': textfield
+            '#title': 'Product name'
+          function:
+            '#type': textfield
+            '#title': 'Product Type'
+            '#description': 'Start typing a UNSPSC code or product/service name and pick from the list.'
+            '#autocomplete_route_name': cd_unspsc_autocomplete.autocomplete
+          usability:
+            '#type': select
+            '#title': 'U1 — Usability'
+            '#options':
+              '1': '1 — least'
+              '2': '2'
+              '3': '3'
+              '4': '4'
+              '5': '5 — most'
+          usefulness:
+            '#type': select
+            '#title': 'U2 — Usefulness'
+            '#options':
+              '1': '1 — least'
+              '2': '2'
+              '3': '3'
+              '4': '4'
+              '5': '5 — most'
+
+  section_value_chain:
+    '#type': webform_section
+    '#title': 'Value chain analysis'
+    '#title_tag': h2
+    value_chain_intro:
+      '#type': webform_markup
+      '#markup': |
+        <p><strong>Definitions:</strong></p>
+        <ul>
+          <li><strong>Issues</strong> — situations that impede creation of customer value.</li>
+          <li><strong>Needs</strong> — resources required to create customer value.</li>
+          <li><strong>Opportunities</strong> — situations that allow for creating more or new customer value.</li>
+          <li><strong>Resources</strong> — capabilities, equipment, or external support available now.</li>
+        </ul>
+        <p>The eight activity areas of your value chain are below. Expand each to record what you see. Leave any field blank that doesn't apply.</p>
+
+    vc_administer_manage:
+      '#type': details
+      '#title': 'Administer & Manage'
+      '#open': false
+      vc_am_about:
+        '#type': webform_markup
+        '#markup': "<p>Activities and processes for structuring and tracking customers, operations, personnel, and resources.</p>"
+      vc_am_objectives:
+        '#type': webform_custom_composite
+        '#title': 'Objectives'
+        '#description': 'Specific, measurable accomplishments to achieve goals and create customer value.'
+        '#multiple__add_more_input_label': 'Add another objective'
+        '#multiple__empty_items': 1
+        '#element':
+          item:
+            '#type': textfield
+            '#title': 'Objective'
+            '#title_display': invisible
+          goal_links:
+            '#type': textfield
+            '#title': 'Linked goal(s)'
+            '#placeholder': 'e.g. G1, G3'
+            '#help': 'Enter the goal identifier(s) (G1–G8) this objective advances, comma-separated. Identifiers come from the Major goals list above.'
+      vc_am_issues:
+        '#type': webform_custom_composite
+        '#title': 'Issues'
+        '#multiple__add_more_input_label': 'Add another issue'
+        '#multiple__empty_items': 1
+        '#element':
+          item:
+            '#type': textfield
+            '#title': 'Issue'
+            '#title_display': invisible
+      vc_am_needs:
+        '#type': webform_custom_composite
+        '#title': 'Needs'
+        '#multiple__add_more_input_label': 'Add another need'
+        '#multiple__empty_items': 1
+        '#element':
+          item:
+            '#type': textfield
+            '#title': 'Need'
+            '#title_display': invisible
+      vc_am_opportunities:
+        '#type': webform_custom_composite
+        '#title': 'Opportunities'
+        '#multiple__add_more_input_label': 'Add another opportunity'
+        '#multiple__empty_items': 1
+        '#element':
+          item:
+            '#type': textfield
+            '#title': 'Opportunity'
+            '#title_display': invisible
+      vc_am_resources:
+        '#type': webform_custom_composite
+        '#title': 'Resources'
+        '#multiple__add_more_input_label': 'Add another resource'
+        '#multiple__empty_items': 1
+        '#element':
+          item:
+            '#type': textfield
+            '#title': 'Resource'
+            '#title_display': invisible
+
+    vc_buy_hire:
+      '#type': details
+      '#title': 'Buy & Hire'
+      '#open': false
+      vc_bh_about:
+        '#type': webform_markup
+        '#markup': "<p>Activities and processes for acquiring capable personnel and resources required to operate.</p>"
+      vc_bh_objectives:
+        '#type': webform_custom_composite
+        '#title': 'Objectives'
+        '#description': 'Specific, measurable accomplishments to achieve goals and create customer value.'
+        '#multiple__add_more_input_label': 'Add another objective'
+        '#multiple__empty_items': 1
+        '#element':
+          item:
+            '#type': textfield
+            '#title': 'Objective'
+            '#title_display': invisible
+          goal_links:
+            '#type': textfield
+            '#title': 'Linked goal(s)'
+            '#placeholder': 'e.g. G1, G3'
+            '#help': 'Enter the goal identifier(s) (G1–G8) this objective advances, comma-separated. Identifiers come from the Major goals list above.'
+      vc_bh_issues:
+        '#type': webform_custom_composite
+        '#title': 'Issues'
+        '#multiple__add_more_input_label': 'Add another issue'
+        '#multiple__empty_items': 1
+        '#element':
+          item:
+            '#type': textfield
+            '#title': 'Issue'
+            '#title_display': invisible
+      vc_bh_needs:
+        '#type': webform_custom_composite
+        '#title': 'Needs'
+        '#multiple__add_more_input_label': 'Add another need'
+        '#multiple__empty_items': 1
+        '#element':
+          item:
+            '#type': textfield
+            '#title': 'Need'
+            '#title_display': invisible
+      vc_bh_opportunities:
+        '#type': webform_custom_composite
+        '#title': 'Opportunities'
+        '#multiple__add_more_input_label': 'Add another opportunity'
+        '#multiple__empty_items': 1
+        '#element':
+          item:
+            '#type': textfield
+            '#title': 'Opportunity'
+            '#title_display': invisible
+      vc_bh_resources:
+        '#type': webform_custom_composite
+        '#title': 'Resources'
+        '#multiple__add_more_input_label': 'Add another resource'
+        '#multiple__empty_items': 1
+        '#element':
+          item:
+            '#type': textfield
+            '#title': 'Resource'
+            '#title_display': invisible
+
+    vc_inbound_logistics:
+      '#type': details
+      '#title': 'Inbound Logistics'
+      '#open': false
+      vc_il_about:
+        '#type': webform_markup
+        '#markup': "<p>Activities and processes for ensuring personnel and resources are in place when and where required to operate.</p>"
+      vc_il_objectives:
+        '#type': webform_custom_composite
+        '#title': 'Objectives'
+        '#description': 'Specific, measurable accomplishments to achieve goals and create customer value.'
+        '#multiple__add_more_input_label': 'Add another objective'
+        '#multiple__empty_items': 1
+        '#element':
+          item:
+            '#type': textfield
+            '#title': 'Objective'
+            '#title_display': invisible
+          goal_links:
+            '#type': textfield
+            '#title': 'Linked goal(s)'
+            '#placeholder': 'e.g. G1, G3'
+            '#help': 'Enter the goal identifier(s) (G1–G8) this objective advances, comma-separated. Identifiers come from the Major goals list above.'
+      vc_il_issues:
+        '#type': webform_custom_composite
+        '#title': 'Issues'
+        '#multiple__add_more_input_label': 'Add another issue'
+        '#multiple__empty_items': 1
+        '#element':
+          item:
+            '#type': textfield
+            '#title': 'Issue'
+            '#title_display': invisible
+      vc_il_needs:
+        '#type': webform_custom_composite
+        '#title': 'Needs'
+        '#multiple__add_more_input_label': 'Add another need'
+        '#multiple__empty_items': 1
+        '#element':
+          item:
+            '#type': textfield
+            '#title': 'Need'
+            '#title_display': invisible
+      vc_il_opportunities:
+        '#type': webform_custom_composite
+        '#title': 'Opportunities'
+        '#multiple__add_more_input_label': 'Add another opportunity'
+        '#multiple__empty_items': 1
+        '#element':
+          item:
+            '#type': textfield
+            '#title': 'Opportunity'
+            '#title_display': invisible
+      vc_il_resources:
+        '#type': webform_custom_composite
+        '#title': 'Resources'
+        '#multiple__add_more_input_label': 'Add another resource'
+        '#multiple__empty_items': 1
+        '#element':
+          item:
+            '#type': textfield
+            '#title': 'Resource'
+            '#title_display': invisible
+
+    vc_produce_provide:
+      '#type': details
+      '#title': 'Produce & Provide'
+      '#open': false
+      vc_pp_about:
+        '#type': webform_markup
+        '#markup': "<p>Activities and processes involved in producing goods and providing services.</p>"
+      vc_pp_objectives:
+        '#type': webform_custom_composite
+        '#title': 'Objectives'
+        '#description': 'Specific, measurable accomplishments to achieve goals and create customer value.'
+        '#multiple__add_more_input_label': 'Add another objective'
+        '#multiple__empty_items': 1
+        '#element':
+          item:
+            '#type': textfield
+            '#title': 'Objective'
+            '#title_display': invisible
+          goal_links:
+            '#type': textfield
+            '#title': 'Linked goal(s)'
+            '#placeholder': 'e.g. G1, G3'
+            '#help': 'Enter the goal identifier(s) (G1–G8) this objective advances, comma-separated. Identifiers come from the Major goals list above.'
+      vc_pp_issues:
+        '#type': webform_custom_composite
+        '#title': 'Issues'
+        '#multiple__add_more_input_label': 'Add another issue'
+        '#multiple__empty_items': 1
+        '#element':
+          item:
+            '#type': textfield
+            '#title': 'Issue'
+            '#title_display': invisible
+      vc_pp_needs:
+        '#type': webform_custom_composite
+        '#title': 'Needs'
+        '#multiple__add_more_input_label': 'Add another need'
+        '#multiple__empty_items': 1
+        '#element':
+          item:
+            '#type': textfield
+            '#title': 'Need'
+            '#title_display': invisible
+      vc_pp_opportunities:
+        '#type': webform_custom_composite
+        '#title': 'Opportunities'
+        '#multiple__add_more_input_label': 'Add another opportunity'
+        '#multiple__empty_items': 1
+        '#element':
+          item:
+            '#type': textfield
+            '#title': 'Opportunity'
+            '#title_display': invisible
+      vc_pp_resources:
+        '#type': webform_custom_composite
+        '#title': 'Resources'
+        '#multiple__add_more_input_label': 'Add another resource'
+        '#multiple__empty_items': 1
+        '#element':
+          item:
+            '#type': textfield
+            '#title': 'Resource'
+            '#title_display': invisible
+
+    vc_outbound_logistics:
+      '#type': details
+      '#title': 'Outbound Logistics'
+      '#open': false
+      vc_ol_about:
+        '#type': webform_markup
+        '#markup': "<p>Activities and processes for getting goods and services to customers.</p>"
+      vc_ol_objectives:
+        '#type': webform_custom_composite
+        '#title': 'Objectives'
+        '#description': 'Specific, measurable accomplishments to achieve goals and create customer value.'
+        '#multiple__add_more_input_label': 'Add another objective'
+        '#multiple__empty_items': 1
+        '#element':
+          item:
+            '#type': textfield
+            '#title': 'Objective'
+            '#title_display': invisible
+          goal_links:
+            '#type': textfield
+            '#title': 'Linked goal(s)'
+            '#placeholder': 'e.g. G1, G3'
+            '#help': 'Enter the goal identifier(s) (G1–G8) this objective advances, comma-separated. Identifiers come from the Major goals list above.'
+      vc_ol_issues:
+        '#type': webform_custom_composite
+        '#title': 'Issues'
+        '#multiple__add_more_input_label': 'Add another issue'
+        '#multiple__empty_items': 1
+        '#element':
+          item:
+            '#type': textfield
+            '#title': 'Issue'
+            '#title_display': invisible
+      vc_ol_needs:
+        '#type': webform_custom_composite
+        '#title': 'Needs'
+        '#multiple__add_more_input_label': 'Add another need'
+        '#multiple__empty_items': 1
+        '#element':
+          item:
+            '#type': textfield
+            '#title': 'Need'
+            '#title_display': invisible
+      vc_ol_opportunities:
+        '#type': webform_custom_composite
+        '#title': 'Opportunities'
+        '#multiple__add_more_input_label': 'Add another opportunity'
+        '#multiple__empty_items': 1
+        '#element':
+          item:
+            '#type': textfield
+            '#title': 'Opportunity'
+            '#title_display': invisible
+      vc_ol_resources:
+        '#type': webform_custom_composite
+        '#title': 'Resources'
+        '#multiple__add_more_input_label': 'Add another resource'
+        '#multiple__empty_items': 1
+        '#element':
+          item:
+            '#type': textfield
+            '#title': 'Resource'
+            '#title_display': invisible
+
+    vc_sell_market:
+      '#type': details
+      '#title': 'Sell & Market'
+      '#open': false
+      vc_sm_about:
+        '#type': webform_markup
+        '#markup': "<p>Activities and processes for identifying customers, their interests, needs, and willingness to pay, and transacting with them.</p>"
+      vc_sm_objectives:
+        '#type': webform_custom_composite
+        '#title': 'Objectives'
+        '#description': 'Specific, measurable accomplishments to achieve goals and create customer value.'
+        '#multiple__add_more_input_label': 'Add another objective'
+        '#multiple__empty_items': 1
+        '#element':
+          item:
+            '#type': textfield
+            '#title': 'Objective'
+            '#title_display': invisible
+          goal_links:
+            '#type': textfield
+            '#title': 'Linked goal(s)'
+            '#placeholder': 'e.g. G1, G3'
+            '#help': 'Enter the goal identifier(s) (G1–G8) this objective advances, comma-separated. Identifiers come from the Major goals list above.'
+      vc_sm_issues:
+        '#type': webform_custom_composite
+        '#title': 'Issues'
+        '#multiple__add_more_input_label': 'Add another issue'
+        '#multiple__empty_items': 1
+        '#element':
+          item:
+            '#type': textfield
+            '#title': 'Issue'
+            '#title_display': invisible
+      vc_sm_needs:
+        '#type': webform_custom_composite
+        '#title': 'Needs'
+        '#multiple__add_more_input_label': 'Add another need'
+        '#multiple__empty_items': 1
+        '#element':
+          item:
+            '#type': textfield
+            '#title': 'Need'
+            '#title_display': invisible
+      vc_sm_opportunities:
+        '#type': webform_custom_composite
+        '#title': 'Opportunities'
+        '#multiple__add_more_input_label': 'Add another opportunity'
+        '#multiple__empty_items': 1
+        '#element':
+          item:
+            '#type': textfield
+            '#title': 'Opportunity'
+            '#title_display': invisible
+      vc_sm_resources:
+        '#type': webform_custom_composite
+        '#title': 'Resources'
+        '#multiple__add_more_input_label': 'Add another resource'
+        '#multiple__empty_items': 1
+        '#element':
+          item:
+            '#type': textfield
+            '#title': 'Resource'
+            '#title_display': invisible
+
+    vc_support_customers:
+      '#type': details
+      '#title': 'Support Customers'
+      '#open': false
+      vc_sc_about:
+        '#type': webform_markup
+        '#markup': "<p>Activities and processes to ensure customers are satisfied.</p>"
+      vc_sc_objectives:
+        '#type': webform_custom_composite
+        '#title': 'Objectives'
+        '#description': 'Specific, measurable accomplishments to achieve goals and create customer value.'
+        '#multiple__add_more_input_label': 'Add another objective'
+        '#multiple__empty_items': 1
+        '#element':
+          item:
+            '#type': textfield
+            '#title': 'Objective'
+            '#title_display': invisible
+          goal_links:
+            '#type': textfield
+            '#title': 'Linked goal(s)'
+            '#placeholder': 'e.g. G1, G3'
+            '#help': 'Enter the goal identifier(s) (G1–G8) this objective advances, comma-separated. Identifiers come from the Major goals list above.'
+      vc_sc_issues:
+        '#type': webform_custom_composite
+        '#title': 'Issues'
+        '#multiple__add_more_input_label': 'Add another issue'
+        '#multiple__empty_items': 1
+        '#element':
+          item:
+            '#type': textfield
+            '#title': 'Issue'
+            '#title_display': invisible
+      vc_sc_needs:
+        '#type': webform_custom_composite
+        '#title': 'Needs'
+        '#multiple__add_more_input_label': 'Add another need'
+        '#multiple__empty_items': 1
+        '#element':
+          item:
+            '#type': textfield
+            '#title': 'Need'
+            '#title_display': invisible
+      vc_sc_opportunities:
+        '#type': webform_custom_composite
+        '#title': 'Opportunities'
+        '#multiple__add_more_input_label': 'Add another opportunity'
+        '#multiple__empty_items': 1
+        '#element':
+          item:
+            '#type': textfield
+            '#title': 'Opportunity'
+            '#title_display': invisible
+      vc_sc_resources:
+        '#type': webform_custom_composite
+        '#title': 'Resources'
+        '#multiple__add_more_input_label': 'Add another resource'
+        '#multiple__empty_items': 1
+        '#element':
+          item:
+            '#type': textfield
+            '#title': 'Resource'
+            '#title_display': invisible
+
+    vc_support_operations:
+      '#type': details
+      '#title': 'Support Operations'
+      '#open': false
+      vc_so_about:
+        '#type': webform_markup
+        '#markup': "<p>Activities and processes to ensure continuous, efficient operations.</p>"
+      vc_so_objectives:
+        '#type': webform_custom_composite
+        '#title': 'Objectives'
+        '#description': 'Specific, measurable accomplishments to achieve goals and create customer value.'
+        '#multiple__add_more_input_label': 'Add another objective'
+        '#multiple__empty_items': 1
+        '#element':
+          item:
+            '#type': textfield
+            '#title': 'Objective'
+            '#title_display': invisible
+          goal_links:
+            '#type': textfield
+            '#title': 'Linked goal(s)'
+            '#placeholder': 'e.g. G1, G3'
+            '#help': 'Enter the goal identifier(s) (G1–G8) this objective advances, comma-separated. Identifiers come from the Major goals list above.'
+      vc_so_issues:
+        '#type': webform_custom_composite
+        '#title': 'Issues'
+        '#multiple__add_more_input_label': 'Add another issue'
+        '#multiple__empty_items': 1
+        '#element':
+          item:
+            '#type': textfield
+            '#title': 'Issue'
+            '#title_display': invisible
+      vc_so_needs:
+        '#type': webform_custom_composite
+        '#title': 'Needs'
+        '#multiple__add_more_input_label': 'Add another need'
+        '#multiple__empty_items': 1
+        '#element':
+          item:
+            '#type': textfield
+            '#title': 'Need'
+            '#title_display': invisible
+      vc_so_opportunities:
+        '#type': webform_custom_composite
+        '#title': 'Opportunities'
+        '#multiple__add_more_input_label': 'Add another opportunity'
+        '#multiple__empty_items': 1
+        '#element':
+          item:
+            '#type': textfield
+            '#title': 'Opportunity'
+            '#title_display': invisible
+      vc_so_resources:
+        '#type': webform_custom_composite
+        '#title': 'Resources'
+        '#multiple__add_more_input_label': 'Add another resource'
+        '#multiple__empty_items': 1
+        '#element':
+          item:
+            '#type': textfield
+            '#title': 'Resource'
+            '#title_display': invisible
+
+  section_future_state:
+    '#type': webform_section
+    '#title': 'Requirements for the future'
+    '#title_tag': h2
+    future_state_intro:
+      '#type': webform_markup
+      '#markup': "<p>What resources, capabilities, facilities, or other support do you expect to need in the future that you do not currently have or need?</p>"
+    fs_assets:
+      '#type': textarea
+      '#title': 'Overall'
+      '#description': 'Capabilities, equipment, facilities you''ll need.'
+      '#rows': 3
+    fs_administer_manage:
+      '#type': textarea
+      '#title': 'Administer & Manage'
+      '#rows': 3
+    fs_buy_hire:
+      '#type': textarea
+      '#title': 'Buy & Hire'
+      '#rows': 3
+    fs_inbound_logistics:
+      '#type': textarea
+      '#title': 'Inbound Logistics'
+      '#rows': 3
+    fs_produce_provide:
+      '#type': textarea
+      '#title': 'Produce & Provide'
+      '#rows': 3
+    fs_outbound_logistics:
+      '#type': textarea
+      '#title': 'Outbound Logistics'
+      '#rows': 3
+    fs_sell_market:
+      '#type': textarea
+      '#title': 'Sell & Market'
+      '#rows': 3
+    fs_support_customers:
+      '#type': textarea
+      '#title': 'Support Customers'
+      '#rows': 3
+    fs_support_operations:
+      '#type': textarea
+      '#title': 'Support Operations'
+      '#rows': 3
+
+  actions:
+    '#type': webform_actions
+    '#title': 'Submit button(s)'
+    '#submit__label': 'Submit analysis'
+css: ''
+javascript: ''
+settings:
+  page: true
+  page_submit_path: /tech-strategy
+  page_confirm_path: /tech-strategy/thanks
+  form_title: both
+  form_close_message: ''
+  confirmation_type: inline
+  confirmation_title: 'Thanks!'
+  confirmation_message: "<p>We've received your Tech Strategy Tool responses. the client or someone from the team will be in touch within a week with observations and next steps. If you'd like to walk through the results live, reply to the confirmation email and we'll set up time.</p>"
+  confirmation_back: true
+  confirmation_back_label: 'Back to home'
+access:
+  create:
+    roles:
+      - anonymous
+      - authenticated
+    users: {  }
+    permissions: {  }
+  view_any:
+    roles:
+      - administrator
+    users: {  }
+    permissions: {  }
+  update_any:
+    roles:
+      - administrator
+    users: {  }
+    permissions: {  }
+  delete_any:
+    roles:
+      - administrator
+    users: {  }
+    permissions: {  }
+  purge_any:
+    roles:
+      - administrator
+    users: {  }
+    permissions: {  }
+  view_own:
+    roles: {  }
+    users: {  }
+    permissions: {  }
+  update_own:
+    roles: {  }
+    users: {  }
+    permissions: {  }
+  delete_own:
+    roles: {  }
+    users: {  }
+    permissions: {  }
+  administer:
+    roles: {  }
+    users: {  }
+    permissions: {  }
+  test:
+    roles: {  }
+    users: {  }
+    permissions: {  }
+  configuration:
+    roles: {  }
+    users: {  }
+    permissions: {  }
+handlers:
+  email_default:
+    id: email
+    handler_id: email_default
+    label: 'Email Membership'
+    notes: ''
+    status: true
+    conditions: {  }
+    weight: 0
+    settings:
+      states:
+        - completed
+      # Per #61 routing: tech-strategy submissions go to
+      # membership@example.org alongside membership + prejoin
+      # submissions. See webform.webform.membership.yml for the
+      # rationale (hardcoded here, SITE_MAIL stays as system mail
+      # identity).
+      to_mail: 'membership@example.org'
+      to_options: {  }
+      bcc_mail: ''
+      bcc_options: {  }
+      cc_mail: ''
+      cc_options: {  }
+      from_mail: _default
+      from_options: {  }
+      from_name: _default
+      reply_to: ''
+      return_path: ''
+      sender_mail: ''
+      sender_name: ''
+      # No submitted values in body or subject. `body: _default` here was the
+      # largest payload on the site — the full organisational assessment, whose
+      # free-text fields routinely name staff and vendors — and the subject
+      # carried contact_name. See docs/DATA-HANDLING.md. (#327)
+      subject: 'example.org: new Tech Strategy Tool submission'
+      body: |-
+        A new Tech Strategy Tool submission was received.
+
+        Submission #[webform_submission:serial]
+        [webform_submission:url]
+
+        This notification contains no submitted details by design.
+      excluded_elements: {  }
+      ignore_access: false
+      exclude_empty: true
+      exclude_empty_checkbox: false
+      exclude_attachments: false
+      # Plain text: the body is a few lines and a URL, and with html:true the
+      # newlines collapse into one run-on line. Nothing here needs markup.
+      html: false
+      attachments: false
+      twig: false
+      theme_name: ''
+      langcode: ''
+      parameters: {  }
+      debug: false
+variants: {  }

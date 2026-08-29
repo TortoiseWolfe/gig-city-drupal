@@ -1,0 +1,23 @@
+cd_event_ics.feed:
+  path: '/events/ics'
+  defaults:
+    _controller: '\Drupal\cd_event_ics\Controller\IcsController::feed'
+    _title: 'Events iCalendar feed'
+  requirements:
+    _access: 'TRUE'
+  options:
+    no_cache: TRUE
+
+cd_event_ics.single:
+  path: '/events/{node}/ics'
+  defaults:
+    _controller: '\Drupal\cd_event_ics\Controller\IcsController::single'
+    _title: 'Event iCalendar download'
+  requirements:
+    _access: 'TRUE'
+    node: \d+
+  options:
+    no_cache: TRUE
+    parameters:
+      node:
+        type: entity:node

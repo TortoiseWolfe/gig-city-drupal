@@ -1,0 +1,116 @@
+/**
+ * @file cd-benefits-grid.tailwind.css
+ * 4-column benefits grid for Why Join (recipe 07c).
+ */
+
+.cd-bg {
+  position: relative;
+  padding: 64px 0;
+  /* Anchor offset now global — html scroll-padding-top + anchor-offset.js (#212). */
+}
+
+.cd-bg__eyebrow {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--cd-grid-teal);
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.cd-bg__eyebrow::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--cd-bridge-copper);
+  flex-shrink: 0;
+}
+
+.cd-bg__heading {
+  font-family: var(--font-serif);
+  font-weight: 500;
+  font-size: clamp(32px, 3.6vw, 52px);
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+  margin: 0 0 18px;
+  color: var(--cd-river-slate);
+  font-variation-settings: "opsz" 96, "SOFT" 30;
+  font-feature-settings: "ss01", "liga";
+  max-width: 22ch;
+}
+.cd-bg__heading em {
+  font-style: italic;
+  font-weight: 400;
+  color: var(--cd-grid-teal);
+  font-variation-settings: "opsz" 96, "SOFT" 60;
+}
+
+.cd-bg__intro {
+  max-width: 56ch;
+  font-size: 18px;
+  line-height: 1.55;
+  color: var(--cd-river-slate);
+  opacity: 0.85;
+  margin: 0 0 36px;
+}
+
+.cd-bg__grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0;
+  margin-top: 36px;
+  border-top: 1px solid rgba(10, 77, 140, 0.18);
+  padding-top: 28px;
+}
+.cd-bg__item {
+  padding: 0 28px;
+  border-left: 1px solid rgba(10, 77, 140, 0.18);
+}
+.cd-bg__item:first-child {
+  padding-left: 0;
+  border-left: none;
+}
+
+.cd-bg__num {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  /* Use the deep variant — at 11px small text we need 4.5:1 contrast,
+     and the standard #B87333 copper only hits 3.37:1 on the limestone
+     background. The deep variant is 5.53:1 and stays in the same hue
+     family. axe-core / WCAG AA was failing this on /. */
+  color: var(--cd-bridge-copper-deep);
+  display: block;
+  margin-bottom: 10px;
+}
+
+.cd-bg__label {
+  font-family: var(--font-serif);
+  font-weight: 600;
+  font-size: 22px;
+  letter-spacing: -0.018em;
+  color: var(--cd-fiber-blue);
+  margin: 0 0 10px;
+  font-variation-settings: "opsz" 32, "SOFT" 30;
+  line-height: 1.1;
+}
+
+.cd-bg__tagline {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--cd-river-slate);
+  opacity: 0.82;
+  margin: 0;
+}
+
+@media (max-width: 900px) {
+  .cd-bg__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; }
+  .cd-bg__item { padding: 0; border-left: none; }
+}
+@media (max-width: 480px) {
+  .cd-bg__grid { grid-template-columns: 1fr; gap: 24px; }
+}

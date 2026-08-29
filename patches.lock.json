@@ -1,0 +1,29 @@
+{
+    "_hash": "09b35f2f9dd7cff1c827ec7a7bccca5435fa438271a5fb4258d32373f9fa2f85",
+    "patches": {
+        "drupal/fullcalendar_view": [
+            {
+                "package": "drupal/fullcalendar_view",
+                "description": "des-loop hoist (#200)",
+                "url": "patches/fullcalendar_view-5.2.5-des-loop-hoist-200.patch",
+                "sha256": "d536a25931909d7c6052a5e4cf98c3d3a6539d5416e2465da1457caee5388435",
+                "depth": 1,
+                "extra": {
+                    "provenance": "root"
+                }
+            }
+        ],
+        "drupal/canvas": [
+            {
+                "package": "drupal/canvas",
+                "description": "page_region content-entity form 500 (#215)",
+                "url": "patches/canvas-1.7.1-page-region-form-500-215.patch",
+                "sha256": "f301821f544559035c580b267213ed8ad75f87fb87b58d6199e7552d3c80869e",
+                "depth": 1,
+                "extra": {
+                    "provenance": "root"
+                }
+            }
+        ]
+    }
+}

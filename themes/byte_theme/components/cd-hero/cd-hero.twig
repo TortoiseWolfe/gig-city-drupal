@@ -1,0 +1,131 @@
+{#
+/**
+ * @file
+ * cd-hero — example.org Gig City night-sky hero.
+ *
+ * Renders the v4 mockup hero treatment in pure CSS + inline SVG.
+ * No JS, no images. Animated fiber-light packets via SVG <animate>.
+ *
+ * Visual reference: docs/mockups/gigcity/index.html (hero section).
+ * Recipe: docs/RECIPE-02-HERO.md
+ */
+#}
+<section class="cd-hero">
+  <div class="cd-hero__sky" aria-hidden="true">
+    <svg viewBox="0 0 1440 600" preserveAspectRatio="xMidYMid slice"
+         xmlns="http://www.w3.org/2000/svg">
+      {# Lookout Mountain — flat-top escarpment with east-face cliff #}
+      <g opacity="0.18">
+        <path d="M0,440 L120,420 L240,400 L360,380 L480,360 L600,355 L720,352 L840,350 L960,348 L1080,346 L1200,348 L1280,360 L1320,400 L1360,460 L1380,520 L1400,560 L1440,580 L1440,600 L0,600 Z"
+              fill="#0A4D8C"/>
+        <path d="M1280,360 L1320,400 L1360,460 L1380,520 L1400,560"
+              fill="none" stroke="#0A4D8C" stroke-width="1.5" opacity="0.6"/>
+      </g>
+      {# Tennessee River — winding through the valley #}
+      <g opacity="0.4">
+        <path d="M-40,500 Q200,490 360,510 T720,530 Q900,540 1080,520 T1440,510"
+              fill="none" stroke="#0D7377" stroke-width="3"/>
+        <path d="M-40,510 Q200,500 360,520 T720,540 Q900,550 1080,530 T1440,520"
+              fill="none" stroke="#0D7377" stroke-width="1.5" opacity="0.5"/>
+      </g>
+      {# Walnut Street Bridge — Warren truss with vertical posts (1890, 2376ft) #}
+      <g stroke="#0A4D8C" stroke-width="1.6" fill="none" opacity="0.55">
+        <line x1="80" y1="450" x2="1360" y2="450"/>
+        <line x1="80" y1="510" x2="1360" y2="510"/>
+        <line x1="80" y1="450" x2="80" y2="510" stroke-width="2"/>
+        {% for x in [160, 240, 320, 400, 480, 560, 640, 720, 800, 880, 960, 1040, 1120, 1200, 1280] %}
+          <line x1="{{ x }}" y1="450" x2="{{ x }}" y2="510"/>
+        {% endfor %}
+        <line x1="1360" y1="450" x2="1360" y2="510" stroke-width="2"/>
+        <path d="M80 510 L160 450 L240 510 L320 450 L400 510 L480 450 L560 510 L640 450 L720 510 L800 450 L880 510 L960 450 L1040 510 L1120 450 L1200 510 L1280 450 L1360 510"/>
+        <line x1="320" y1="510" x2="320" y2="540" stroke-width="2.5"/>
+        <line x1="640" y1="510" x2="640" y2="545" stroke-width="2.5"/>
+        <line x1="960" y1="510" x2="960" y2="545" stroke-width="2.5"/>
+        <line x1="1280" y1="510" x2="1280" y2="540" stroke-width="2.5"/>
+      </g>
+      {# Rivet dots at top-chord intersections #}
+      <g fill="#0A4D8C" opacity="0.6">
+        {% for x in [160, 240, 320, 400, 480, 560, 640, 720, 800, 880, 960, 1040, 1120, 1200, 1280] %}
+          <circle cx="{{ x }}" cy="450" r="1.8"/>
+        {% endfor %}
+      </g>
+      {# Fiber-light data packets traveling left→right along the bridge deck #}
+      <g fill="#7AB648">
+        {% for delay in ['0s', '-1.5s', '-3s', '-4.5s'] %}
+          <circle cx="-100" cy="510" r="4">
+            <animate attributeName="cx" from="-100" to="1540" dur="6s" begin="{{ delay }}" repeatCount="indefinite"/>
+            <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.1;0.9;1" dur="6s" begin="{{ delay }}" repeatCount="indefinite"/>
+          </circle>
+        {% endfor %}
+      </g>
+      {# Fiber-light glow trails (larger, blurred) #}
+      <g fill="#7AB648" opacity="0.35">
+        {% for delay in ['0s', '-1.5s', '-3s', '-4.5s'] %}
+          <circle cx="-100" cy="510" r="10" style="filter: blur(5px);">
+            <animate attributeName="cx" from="-100" to="1540" dur="6s" begin="{{ delay }}" repeatCount="indefinite"/>
+            <animate attributeName="opacity" values="0;0.6;0.6;0" keyTimes="0;0.1;0.9;1" dur="6s" begin="{{ delay }}" repeatCount="indefinite"/>
+          </circle>
+        {% endfor %}
+      </g>
+      {# Downtown windows lit copper #}
+      <g fill="#B87333" opacity="0.85">
+        <rect x="240" y="395" width="2" height="35" rx="0.5"/>
+        <rect x="280" y="380" width="2" height="50" rx="0.5"/>
+        <rect x="296" y="370" width="2" height="60" rx="0.5"/>
+        <rect x="318" y="385" width="2" height="45" rx="0.5"/>
+        <rect x="1080" y="378" width="2" height="52" rx="0.5"/>
+        <rect x="1102" y="388" width="2" height="42" rx="0.5"/>
+        <rect x="1124" y="372" width="2" height="58" rx="0.5"/>
+      </g>
+      {# Aquarium pyramids on riverbank #}
+      <g stroke="#7AB648" stroke-width="1" fill="none" opacity="0.75">
+        <path d="M620 430 L640 405 L660 430"/>
+        <path d="M665 430 L680 412 L695 430"/>
+        <line x1="640" y1="405" x2="640" y2="430"/>
+        <line x1="680" y1="412" x2="680" y2="430"/>
+      </g>
+    </svg>
+  </div>
+
+  {# When the spec panel is suppressed (no spec_title), the hero copy spans
+     the full width instead of leaving a 40% column for the right-side card.
+     Per the client's 2026-05-20 request: drop the Co-op Spec panel, full-width
+     heading, add the "Now accepting pilot members!" line. #}
+  <div class="cd-hero__grid{% if not spec_title %} cd-hero__grid--fullwidth{% endif %}">
+    <div class="cd-hero__copy">
+      <div class="cd-hero__eyebrow">
+        <span class="cd-hero__pulse" aria-hidden="true"></span>
+        {{ eyebrow }}
+      </div>
+      <h1 class="cd-hero__headline">{{ headline|cd_inline_html }}</h1>
+      <p class="cd-hero__lede">{{ lede }}</p>
+      {% if pilot_call %}
+        <p class="cd-hero__pilot-call">{{ pilot_call }}</p>
+      {% endif %}
+      <div class="cd-hero__ctas">
+        <a class="cd-hero__btn cd-hero__btn--primary" href="{{ cta_primary_href|cd_safe_href }}">{{ cta_primary_label }}</a>
+        <a class="cd-hero__btn cd-hero__btn--secondary" href="{{ cta_secondary_href|cd_safe_href }}">{{ cta_secondary_label }}</a>
+      </div>
+    </div>
+
+    {% if spec_title %}
+    <aside class="cd-spec">
+      <div class="cd-spec__head">
+        <span>{{ spec_title }}</span>
+        <span><strong>{{ spec_id }}</strong></span>
+      </div>
+      <div class="cd-spec__body">
+        <div class="cd-spec__row"><div class="cd-spec__key">Model</div><div class="cd-spec__val cd-spec__val--gig">Cooperative · Member-owned</div></div>
+        <div class="cd-spec__row"><div class="cd-spec__key">Founded</div><div class="cd-spec__val">Gig City <span class="cd-spec__badge">2026</span></div></div>
+        <div class="cd-spec__row"><div class="cd-spec__key">Stack</div><div class="cd-spec__val">Drupal CMS · Nextcloud · CryptPad</div></div>
+        <div class="cd-spec__row"><div class="cd-spec__key">License</div><div class="cd-spec__val">Open Source · Member-Owned</div></div>
+        <div class="cd-spec__row"><div class="cd-spec__key">Status</div><div class="cd-spec__val">Onboarding members <span class="cd-spec__badge">Q2 2026</span></div></div>
+      </div>
+      <div class="cd-spec__foot">
+        <span>Rev A</span>
+        <span>{{ "now"|date('m · d · Y') }}</span>
+      </div>
+    </aside>
+    {% endif %}
+  </div>
+</section>

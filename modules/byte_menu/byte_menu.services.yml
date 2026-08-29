@@ -1,0 +1,9 @@
+services:
+  byte_menu.twig.menu_extension:
+    class: Drupal\byte_menu\Twig\MenuExtension
+    tags:
+      - { name: twig.extension }
+  byte_menu.twig.safe_html_extension:
+    class: Drupal\byte_menu\Twig\SafeHtmlExtension
+    tags:
+      - { name: twig.extension }

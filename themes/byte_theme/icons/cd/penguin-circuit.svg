@@ -1,0 +1,26 @@
+<!--
+  Linux penguin abstracted as a node-on-circuitry shape.
+  Used for: Let's Learn Linux Study Group.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none"
+     stroke="currentColor" stroke-width="1.6"
+     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <!-- Penguin head + body silhouette (abstract) -->
+  <ellipse cx="32" cy="20" rx="9" ry="8"/>
+  <path d="M22 26 C 22 38, 23 50, 27 54 L 37 54 C 41 50, 42 38, 42 26"/>
+  <!-- Belly oval -->
+  <ellipse cx="32" cy="40" rx="6" ry="12" fill="currentColor" opacity="0.08"/>
+  <!-- Eyes -->
+  <circle cx="29" cy="19" r="1.2" fill="currentColor"/>
+  <circle cx="35" cy="19" r="1.2" fill="currentColor"/>
+  <!-- Beak -->
+  <path d="M30 23 L32 25 L34 23 Z" fill="#B87333" stroke="none"/>
+  <!-- Feet -->
+  <path d="M26 54 L22 58 L30 58" stroke-width="1.4"/>
+  <path d="M38 54 L42 58 L34 58" stroke-width="1.4"/>
+  <!-- Circuitry trace beneath -->
+  <line x1="2" y1="60" x2="22" y2="60" stroke-width="1" opacity="0.45"/>
+  <line x1="42" y1="60" x2="62" y2="60" stroke-width="1" opacity="0.45"/>
+  <circle cx="2" cy="60" r="1.5" fill="#7AB648" stroke="none"/>
+  <circle cx="62" cy="60" r="1.5" fill="#7AB648" stroke="none"/>
+</svg>

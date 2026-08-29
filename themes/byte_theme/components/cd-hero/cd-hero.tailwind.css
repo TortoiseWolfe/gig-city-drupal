@@ -1,0 +1,301 @@
+/**
+ * @file cd-hero.tailwind.css
+ * example.org Gig City night-sky hero (recipe 02).
+ * Visual reference: docs/mockups/gigcity/index.html (hero section).
+ */
+
+.cd-hero {
+  position: relative;
+  padding: 120px 28px 180px;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 70% 50% at 80% 20%, rgba(13,115,119,0.35) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 40% at 20% 80%, rgba(122,182,72,0.10) 0%, transparent 50%),
+    linear-gradient(165deg, #0A2540 0%, #0A4D8C 40%, #0D7377 75%, #1A252F 100%);
+  color: var(--cd-mountain-fog);
+  isolation: isolate;
+  margin: 0 -2rem;     /* break out of the page container */
+}
+
+/* Star field above the ridge */
+.cd-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    radial-gradient(1px 1px at 12% 18%, rgba(255,255,255,0.5), transparent 60%),
+    radial-gradient(1px 1px at 28% 12%, rgba(255,255,255,0.35), transparent 60%),
+    radial-gradient(1px 1px at 44% 22%, rgba(255,255,255,0.45), transparent 60%),
+    radial-gradient(1px 1px at 62% 14%, rgba(255,255,255,0.55), transparent 60%),
+    radial-gradient(1px 1px at 78% 28%, rgba(255,255,255,0.4), transparent 60%),
+    radial-gradient(1px 1px at 90% 18%, rgba(255,255,255,0.5), transparent 60%),
+    radial-gradient(1px 1px at 18% 32%, rgba(255,255,255,0.35), transparent 60%),
+    radial-gradient(1px 1px at 56% 36%, rgba(255,255,255,0.3), transparent 60%);
+  z-index: 0;
+}
+
+.cd-hero__sky {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+.cd-hero__sky svg { width: 100%; height: 100%; }
+
+.cd-hero__grid {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  gap: 64px;
+  align-items: center;
+  max-width: 1280px;
+  margin: 0 auto;
+}
+
+/* No spec panel → hero copy spans the full width. The copy max-widths on
+   the lede etc. still keep line length readable; only the grid track
+   collapses to one column. */
+.cd-hero__grid--fullwidth {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+}
+
+.cd-hero__copy { color: var(--cd-mountain-fog); }
+
+.cd-hero__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--cd-signal-green);
+  margin-bottom: 28px;
+  font-weight: 500;
+}
+.cd-hero__eyebrow::before {
+  content: "";
+  display: inline-block;
+  width: 36px;
+  height: 1px;
+  background: currentColor;
+}
+.cd-hero__pulse {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--cd-signal-green);
+  box-shadow: 0 0 0 0 rgba(122,182,72,0.65), 0 0 12px rgba(122,182,72,0.7);
+  animation: cd-hero-pulse 2.4s infinite;
+}
+@keyframes cd-hero-pulse {
+  0%   { box-shadow: 0 0 0 0 rgba(122,182,72,0.65), 0 0 12px rgba(122,182,72,0.7); }
+  70%  { box-shadow: 0 0 0 14px rgba(122,182,72,0), 0 0 12px rgba(122,182,72,0.7); }
+  100% { box-shadow: 0 0 0 0 rgba(122,182,72,0), 0 0 12px rgba(122,182,72,0.7); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cd-hero__pulse { animation: none; }
+}
+
+.cd-hero__headline {
+  font-family: var(--font-serif);
+  font-weight: 500;
+  font-size: clamp(56px, 7.8vw, 116px);
+  line-height: 0.92;
+  letter-spacing: -0.04em;
+  margin: 0 0 28px;
+  color: var(--cd-mountain-fog);
+  font-variation-settings: "opsz" 144, "SOFT" 30;
+  font-feature-settings: "ss01", "ss02", "liga";
+}
+.cd-hero__headline em {
+  font-style: italic;
+  font-weight: 400;
+  color: var(--cd-signal-green);
+  font-variation-settings: "opsz" 144, "SOFT" 50;
+  position: relative;
+}
+.cd-hero__headline em::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; bottom: 0.04em;
+  height: 4px;
+  background: linear-gradient(90deg, transparent, var(--cd-signal-green), transparent);
+  opacity: 0.4;
+  filter: blur(3px);
+}
+
+.cd-hero__lede {
+  font-family: var(--font-sans);
+  font-size: 19px;
+  line-height: 1.55;
+  max-width: 52ch;
+  margin: 0 0 36px;
+  color: rgba(236,240,241,0.82);
+}
+
+/* "Now accepting pilot members!" announcement line (the client).
+   Its own line below the lede, in Signal Green at full strength so it
+   reads as a live/now call-out (signal-green is the brand's "active"
+   accent). When present it tightens the lede's bottom margin so the two
+   sit as a pair above the CTAs. */
+.cd-hero__lede:has(+ .cd-hero__pilot-call) { margin-bottom: 14px; }
+.cd-hero__pilot-call {
+  font-family: var(--font-sans);
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.4;
+  margin: 0 0 36px;
+  color: var(--cd-signal-green);
+}
+
+.cd-hero__ctas { display: flex; gap: 14px; flex-wrap: wrap; }
+
+.cd-hero__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: 14px;
+  letter-spacing: 0.01em;
+  text-decoration: none;
+  padding: 14px 24px;
+  border-radius: 6px;
+  border: 1.5px solid transparent;
+  cursor: pointer;
+  transition: all 200ms ease;
+}
+.cd-hero__btn--primary {
+  background: var(--cd-signal-green);
+  color: var(--cd-deep-current);
+  border-color: var(--cd-signal-green);
+}
+.cd-hero__btn--primary:hover {
+  background: var(--cd-mountain-fog);
+  border-color: var(--cd-mountain-fog);
+  transform: translateY(-1px);
+  box-shadow: 0 0 0 4px rgba(122,182,72,0.25), 0 8px 24px -8px rgba(122,182,72,0.6);
+}
+.cd-hero__btn--secondary {
+  background: transparent;
+  color: var(--cd-mountain-fog);
+  border-color: rgba(236,240,241,0.4);
+}
+.cd-hero__btn--secondary:hover {
+  background: rgba(236,240,241,0.08);
+  border-color: var(--cd-mountain-fog);
+}
+
+/* === SPEC CARD — illuminated instrument panel === */
+.cd-spec {
+  background: linear-gradient(165deg, rgba(10,37,64,0.85), rgba(26,37,47,0.95));
+  border: 1px solid rgba(122,182,72,0.25);
+  border-radius: 6px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  position: relative;
+  box-shadow: 0 30px 60px -30px rgba(10,77,140,0.55), 0 0 0 1px rgba(122,182,72,0.15);
+  overflow: hidden;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: var(--cd-mountain-fog);
+}
+.cd-spec::before {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  border: 1px dashed rgba(122,182,72,0.18);
+  pointer-events: none;
+  border-radius: 3px;
+}
+.cd-spec__head {
+  display: flex;
+  justify-content: space-between;
+  border-bottom: 1px solid rgba(122,182,72,0.2);
+  padding: 14px 20px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--cd-signal-green);
+  font-size: 10px;
+  background: rgba(0,0,0,0.18);
+  position: relative;
+  z-index: 1;
+}
+.cd-spec__head strong {
+  color: var(--cd-mountain-fog);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.cd-spec__body { padding: 20px; position: relative; z-index: 1; }
+.cd-spec__row {
+  display: grid;
+  grid-template-columns: 92px 1fr;
+  gap: 14px;
+  padding: 11px 0;
+  border-bottom: 1px dashed rgba(236,240,241,0.12);
+  align-items: baseline;
+}
+.cd-spec__row:last-child { border-bottom: none; }
+.cd-spec__key {
+  color: rgba(236,240,241,0.45);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-size: 10px;
+  font-weight: 500;
+}
+.cd-spec__val {
+  color: var(--cd-mountain-fog);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.cd-spec__val--gig {
+  font-family: var(--font-serif);
+  color: var(--cd-signal-green);
+  font-weight: 700;
+  font-style: italic;
+  font-size: 18px;
+  font-variation-settings: "opsz" 18;
+}
+.cd-spec__badge {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 2px 8px;
+  background: var(--cd-signal-green);
+  color: var(--cd-deep-current);
+  border-radius: 3px;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  font-family: var(--font-mono);
+  font-weight: 600;
+  text-transform: uppercase;
+  vertical-align: middle;
+  box-shadow: 0 0 12px rgba(122,182,72,0.4);
+}
+.cd-spec__foot {
+  display: flex;
+  justify-content: space-between;
+  border-top: 1px solid rgba(122,182,72,0.2);
+  padding: 12px 20px;
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(184,115,51,0.85);
+  background: rgba(0,0,0,0.18);
+  position: relative;
+  z-index: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+/* === RESPONSIVE === */
+@media (max-width: 768px) {
+  .cd-hero { padding: 64px 20px 120px; margin: 0 -1rem; }
+  .cd-hero__grid { grid-template-columns: 1fr; gap: 40px; }
+  .cd-hero__headline { font-size: clamp(40px, 9vw, 64px); }
+  .cd-hero__lede { font-size: 17px; }
+}

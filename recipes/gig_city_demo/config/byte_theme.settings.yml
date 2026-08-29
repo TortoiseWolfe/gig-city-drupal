@@ -1,0 +1,16 @@
+favicon:
+  mimetype: image/png
+  path: themes/contrib/byte_theme/favicon.png
+  url: ''
+  use_default: false
+features:
+  comment_user_picture: true
+  comment_user_verification: true
+  favicon: true
+  logo: true
+  node_user_picture: true
+logo:
+  path: themes/contrib/byte_theme/logo.png
+  url: ''
+  use_default: false
+third_party_settings: {  }

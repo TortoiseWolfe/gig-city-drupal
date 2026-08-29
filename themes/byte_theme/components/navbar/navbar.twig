@@ -1,0 +1,143 @@
+{% set dropdown_menu =
+  html_cva(
+    base: [
+      'navbar--dropdown-menu',
+      'flex flex-col items-stretch justify-start md:flex-row',
+      'max-h-full',
+      'gap-2',
+      'overflow-auto md:overflow-visible'
+    ],
+    variants: {
+      menuAlign: {
+        left: 'pl-8 md:justify-start',
+        center: 'md:justify-center',
+        right: 'md:justify-end'
+      }
+    }
+  )
+%}
+
+{% set dropdown_menu_classes =
+  dropdown_menu.apply({
+    menuAlign: menu_align|default('center')
+  })
+%}
+
+<div class="navbar relative z-[500] container mx-auto flex justify-between p-2 px-4 md:py-4">
+  <div class="navbar--logo self-center [&>div]:flex [&>div]:flex-col [&>div]:justify-center">
+    {% block logo %}
+      {{ include('@byte_theme/templates/block/block--system-branding-block.html.twig') }}
+    {% endblock %}
+  </div>
+
+  <div
+    id="navbar-mobile-menu"
+    class="navbar--menu fixed inset-0 top-[calc(var(--drupal-displace-offset-top,0px)+var(--gin-toolbar-height,0px)-var(--navbar-scroll-top,0px))] grid shrink-1 grow-1 grid-cols-[1fr] grid-rows-[auto_1fr_auto] flex-col items-stretch justify-start bg-background pb-8 md:static md:flex md:h-auto md:flex-row md:items-center md:bg-transparent md:pb-0"
+  >
+    <div
+      class="navbar--modal-top relative z-[500] col-span-1 col-start-1 row-span-1 row-start-1 container mx-auto flex w-full justify-between p-2 md:hidden"
+    >
+      <div
+        class="navbar--modal-logo flex min-h-[44px] flex-1 flex-col items-start justify-center md:hidden [&>div]:flex [&>div]:flex-col [&>div]:justify-center"
+      >
+        {{ block('logo') }}
+      </div>
+
+      <button
+        class="navbar--hide-menu flex h-[44px] w-[44px] flex-0 cursor-pointer items-center justify-center p-2 md:hidden"
+        aria-label="{{ 'Hide menu'|t }}"
+      >
+        {{
+          include(
+            '@byte_theme/components/icon/icon.twig',
+            {
+              icon: 'x',
+              icon_size: 'medium'
+            }
+          )
+        }}
+      </button>
+    </div>
+
+    <div
+      {# DO NOT add min-w-0 here (#306). It is tempting, and it is wrong.
+         This element must keep min-width: auto, i.e. floor at the min-content width
+         of the whole menu, because that floor is what makes the fix work. Flexbox
+         clamps an item that violates its minimum, marks it inflexible, and
+         re-distributes the deficit to its siblings — so the shortfall lands on
+         .navbar--links, and the search field absorbs it (see below).
+
+         Measured at 1280 on staging with ten top-level items:
+           min-w-0 here   wrapper 834, menu content 922 -> the menu spills 44px OVER
+                          .navbar--links. No page scrollbar, but "Join" is painted on
+                          top of the search block. Traded a scrollbar for a collision.
+           min-width auto wrapper 922, links 246, search input 121. Nothing overlaps,
+                          nothing scrolls sideways, every menu item stays visible.
+
+         The original bug was never that this could not shrink. It was that
+         .navbar--links could not. #}
+      class="navbar--dropdown-menu-wrapper relative col-span-1 col-start-1 row-span-1 row-start-2 container mx-auto min-h-0 w-full flex-1 p-2 px-4 after:pointer-events-none after:absolute after:bottom-0 after:z-3 after:h-24 after:w-full after:bg-linear-to-b after:from-transparent after:to-background after:content-[''] md:p-0 md:after:content-none"
+    >
+      <div class="{{ dropdown_menu_classes }}">
+        {% block navigation %}
+
+        {% endblock %}
+      </div>
+    </div>
+
+    <div
+      {# Was `shrink-0 grow-0`, which made this block immovable at a fixed ~334px and
+         left the menu row with nowhere to go (#306). min-w-0 for the same reason as
+         the wrapper above: without it this flex item still floors at min-content.
+         The search input below is what actually gives. #}
+      class="navbar--links col-span-1 col-start-1 row-span-1 row-start-3 ml-auto flex w-full min-w-0 flex-initial flex-col justify-end gap-2 md:w-auto md:flex-row [&>*:first-child]:ml-2"
+    >
+      {% block links %}
+      {% endblock %}
+
+      <form action="/search" method="get" class="navbar--search flex items-center ml-2">
+        <input
+          type="search"
+          name="keywords"
+          placeholder="{{ 'Search...'|t }}"
+          aria-label="{{ 'Search'|t }}"
+          {# The one element in this row that can actually give (#306). A fixed
+             md:w-[180px] made the search an immovable 180px, so a crowded menu had
+             to push the page wider instead. Now it takes 180px when there is room
+             and compresses toward 90px when there is not. min-w-[90px] keeps it
+             usable rather than collapsing to nothing. #}
+          class="h-[40px] w-full min-w-[90px] md:max-w-[180px] rounded-l-md border border-border bg-background px-3 text-sm text-foreground placeholder-foreground/60 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
+        />
+        <button
+          type="submit"
+          aria-label="{{ 'Search'|t }}"
+          class="flex h-[40px] w-[40px] items-center justify-center rounded-r-md bg-primary text-white cursor-pointer hover:bg-primary/80"
+        >
+          {{
+            include(
+              '@byte_theme/components/icon/icon.twig',
+              {
+                icon: 'magnifying-glass',
+                icon_size: 'small'
+              }
+            )
+          }}
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <div class="navbar--hamburger-container flex min-h-[44px] min-w-[44px] shrink-0 grow-0 items-center justify-center md:hidden">
+    <button class="navbar--hamburger flex items-center justify-center" aria-label="{{ 'Show menu'|t }}" aria-expanded="false" aria-controls="navbar-mobile-menu">
+      {{
+        include(
+          '@byte_theme/components/icon/icon.twig',
+          {
+            icon: 'list',
+            icon_size: 'medium'
+          }
+        )
+      }}
+    </button>
+  </div>
+</div>

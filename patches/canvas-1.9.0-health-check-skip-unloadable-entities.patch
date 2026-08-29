@@ -1,0 +1,71 @@
+Skip health-checking revisions whose parent entity cannot be loaded (#289).
+
+Upstream bug (canvas 1.9.0): Doctor::runContentPastRevisionsCheck() and
+Doctor::runContentForwardRevisionsCheck() load entity REVISIONS directly and
+validate every translation of each. Revisions are not subject to the entity
+query alters that hide soft-deleted content, so both methods happily hand a
+revision of a TRASHED entity to ContentEntityBase::validate().
+
+Core's PathAliasConstraintValidator then does:
+
+    $original = $storage->loadUnchanged($entity->id());
+    ...
+    if ($original->hasTranslation($entity_langcode)) {
+
+loadUnchanged() DOES respect drupal/trash, so for a trashed entity it returns
+NULL and line 55 fatals:
+
+    Error: Call to a member function hasTranslation() on null
+      in PathAliasConstraintValidator->validate()
+
+Because these run from HealthHooks::cron(), the fatal aborts the ENTIRE Drupal
+cron run before system.cron_last is written. On the affected site cron had
+never completed once — system.cron_last was epoch zero — so update data, search
+indexing, queue processing and (user-visible) calendar feed imports had all
+silently never run. A single trashed node is enough. trash ships in Drupal CMS,
+so this is not an exotic combination.
+
+Both methods already guard the revision itself:
+
+    $revision = $storage->loadRevision((string) $rid);
+    if (!$revision instanceof ContentEntityInterface) {
+      return [];          // "An unloadable revision yields nothing."
+    }
+
+This patch extends that same intent to the parent entity. Canvas already has
+the concept — the next method along is documented as "Validates every auto-save
+snapshot that still has a loadable entity" — so the omission here reads as an
+oversight rather than a decision.
+
+Cannot mask real findings: an entity that will not load cannot be rendered
+either, so there is nothing actionable to report about it.
+
+--- a/src/Health/Doctor.php
++++ b/src/Health/Doctor.php
+@@ -434,6 +434,14 @@
+         if (!$revision instanceof ContentEntityInterface) {
+           return [];
+         }
++        // An unloadable PARENT entity yields nothing either (#289). Revisions
++        // are not filtered by the entity query alters that hide soft-deleted
++        // content (drupal/trash), so a trashed entity's revisions still load
++        // here — but core's PathAliasConstraintValidator calls loadUnchanged(),
++        // which IS filtered, and fatals on the resulting NULL.
++        if ($storage->load($entity_id) === NULL) {
++          return [];
++        }
+         $findings = [];
+         foreach (self::getTranslations($revision) as $langcode => $translation) {
+           $label = \sprintf('%s %s (past revision %s, %s)', $entity_type_id, $entity_id, $rid, $langcode);
+@@ -469,6 +477,11 @@
+         if (!$revision instanceof ContentEntityInterface) {
+           return [];
+         }
++        // See runContentPastRevisionsCheck() — same guard, same reason (#289):
++        // a trashed entity's forward revision loads, its parent does not.
++        if ($storage->load($entity_id) === NULL) {
++          return [];
++        }
+         $findings = [];
+         foreach (self::getTranslations($revision) as $langcode => $translation) {
+           $label = \sprintf('%s %s (forward revision %s, %s)', $entity_type_id, $entity_id, $rid, $langcode);

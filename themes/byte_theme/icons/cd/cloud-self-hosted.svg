@@ -1,0 +1,19 @@
+<!--
+  Self-hosted cloud — cloud silhouette anchored to a server rack
+  (= "your data, your infrastructure"). Used for: Nextcloud workshop.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none"
+     stroke="currentColor" stroke-width="1.6"
+     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <!-- Cloud silhouette -->
+  <path d="M16 28 C 12 28, 8 32, 8 36 C 8 40, 12 44, 16 44 L 48 44 C 53 44, 56 40, 56 36 C 56 32, 53 28, 48 28 C 47 22, 42 18, 36 18 C 30 18, 26 22, 24 26 C 21 26, 18 27, 16 28 Z"
+        stroke-width="1.8"/>
+  <!-- Tether down to the server (the "self-hosted" part) -->
+  <line x1="32" y1="44" x2="32" y2="50" stroke-dasharray="2 2" opacity="0.6"/>
+  <!-- Server rack -->
+  <rect x="22" y="50" width="20" height="10" rx="1" stroke-width="1.6"/>
+  <line x1="22" y1="54" x2="42" y2="54" opacity="0.5"/>
+  <!-- Status LEDs (green = up, copper = warm) -->
+  <circle cx="26" cy="56.5" r="1.2" fill="#7AB648" stroke="none"/>
+  <circle cx="30" cy="56.5" r="1.2" fill="#B87333" stroke="none"/>
+</svg>

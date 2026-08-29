@@ -1,0 +1,6 @@
+services:
+  cd_naics_autocomplete.data_loader:
+    class: Drupal\cd_naics_autocomplete\NaicsDataLoader
+    arguments:
+      - '@extension.list.module'
+      - '@cache.default'

@@ -1,0 +1,39 @@
+{#
+/**
+ * @file
+ * cd-mini-card-grid — small icon-card grid (recipe 07b).
+ * Up to 4 cards; only renders cards that have a title set.
+ */
+#}
+<section class="cd-mcg"{% if anchor_id %} id="{{ anchor_id }}"{% endif %}>
+  {% if eyebrow %}
+    <div class="cd-mcg__eyebrow">{{ eyebrow }}</div>
+  {% endif %}
+  <h2 class="cd-mcg__heading">{{ heading|cd_inline_html }}</h2>
+  {% if intro %}
+    <p class="cd-mcg__intro">{{ intro }}</p>
+  {% endif %}
+
+  <div class="cd-mcg__grid">
+    {% for n in [1, 2, 3, 4] %}
+      {% set icon = attribute(_context, 'c' ~ n ~ '_icon') %}
+      {% set title = attribute(_context, 'c' ~ n ~ '_title') %}
+      {% set subhead = attribute(_context, 'c' ~ n ~ '_subhead') %}
+      {% set href = attribute(_context, 'c' ~ n ~ '_href') %}
+      {% if title %}
+        <a class="cd-mcg__card" href="{{ href|cd_safe_href|default('#') }}">
+          {% if icon %}
+            <span class="cd-mcg__icon">
+              {{ source('@byte_theme/icons/cd/' ~ icon ~ '.svg') }}
+            </span>
+          {% endif %}
+          <span class="cd-mcg__title">{{ title }}</span>
+          {% if subhead %}
+            <span class="cd-mcg__subhead">{{ subhead }}</span>
+          {% endif %}
+          <span class="cd-mcg__arrow" aria-hidden="true">→</span>
+        </a>
+      {% endif %}
+    {% endfor %}
+  </div>
+</section>

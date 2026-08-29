@@ -1,0 +1,64 @@
+"$schema": "https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json"
+name: CD Section
+group: example.org
+status: stable
+description: |
+  A themed text section for the homepage middle band. Renders an
+  optional drafting eyebrow (mono + copper bullet), a Fraunces
+  serif heading with optional <em> emphasis, an optional intro
+  paragraph, and the body HTML in serif column width.
+  Recipe 07a in the Gig City series.
+props:
+  type: object
+  required:
+    - heading
+    - body
+  properties:
+    eyebrow:
+      type: string
+      title: Drafting eyebrow (mono, e.g. "Section 04 — Programs")
+      default: ""
+      examples:
+        - "Section 04 — Programs"
+    heading:
+      type: string
+      title: Heading (HTML allowed; <em>…</em> for italic emphasis)
+      default: "Section heading"
+      examples:
+        - "Three ways the co-op moves your work <em>forward.</em>"
+    level:
+      type: integer
+      title: Heading level (1–6, defaults to 2)
+      enum: [1, 2, 3, 4, 5, 6]
+      default: 2
+      examples:
+        - 1
+        - 2
+    intro:
+      type: string
+      title: Intro paragraph (optional, plain text)
+      default: ""
+      examples:
+        - "From monthly hack sessions to fully-managed member sites."
+    body:
+      type: string
+      title: Body HTML
+      default: "<p>Body content.</p>"
+      examples:
+        - "<p>example.org is an open-source technology co-op.</p>"
+    anchor_id:
+      type: string
+      title: Anchor id (optional, for #fragment links)
+      default: ""
+      examples:
+        - "programs"
+    variant:
+      type: string
+      title: Visual variant
+      enum:
+        - default
+        - wide
+        - accent
+      default: "default"
+      examples:
+        - "default"

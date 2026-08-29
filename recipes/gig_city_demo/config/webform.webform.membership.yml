@@ -1,0 +1,479 @@
+langcode: en
+status: open
+dependencies:
+  enforced:
+    module:
+    - webform
+weight: 0
+open: null
+close: null
+uid: 0
+template: false
+archive: false
+id: membership
+title: Apply for Membership
+description: <p>Apply to join the example.org cooperative — we're seeking collaborators and supporters who care about digital autonomy, localism, and open source.</p>
+categories: {}
+elements: |
+  intro:
+    "#type": webform_markup
+    "#markup": "<p>Are you ready to take ownership of your digital tools? Tell us how you would like to connect.</p>"
+  intent:
+    "#type": radios
+    "#title": "How would you like to connect?"
+    "#required": true
+    "#options":
+      more_info: "I would like more information. Please contact me via email."
+      updates: "Send me updates — no more than two per month — via email."
+      join: "Yes! I want to join example.org using this email address."
+  first_name:
+    "#type": textfield
+    "#title": "First name"
+    "#required": true
+  last_name:
+    "#type": textfield
+    "#title": "Last name"
+    "#required": true
+  email:
+    "#type": email
+    "#title": "Email address"
+    "#required": true
+  join_details:
+    "#type": details
+    "#title": "Membership details"
+    "#open": true
+    "#states":
+      visible:
+        ":input[name=\"intent\"]":
+          value: join
+    honorific:
+      "#type": select
+      "#title": "Honorific / prefix"
+      "#options":
+        Mr.: "Mr."
+        Ms.: "Ms."
+        Mx.: "Mx."
+        Dr.: "Dr."
+        Prof.: "Prof."
+    middle_initial:
+      "#type": textfield
+      "#title": "Middle initial"
+      "#size": 3
+    suffix:
+      "#type": textfield
+      "#title": "Suffix"
+      "#size": 8
+    has_organization:
+      "#type": checkbox
+      "#title": "I am applying on behalf of an organization"
+    organization_name:
+      "#type": textfield
+      "#title": "Organization name"
+      "#states":
+        visible:
+          ":input[name=\"has_organization\"]":
+            checked: true
+    organization_role:
+      "#type": textfield
+      "#title": "Your role / title"
+      "#states":
+        visible:
+          ":input[name=\"has_organization\"]":
+            checked: true
+    background:
+      "#type": textarea
+      "#title": "Background"
+      "#description": "Why are you interested in open source solutions? What do you generally want to do with digital technology?"
+      "#states":
+        required:
+          ":input[name=\"intent\"]":
+            value: join
+    experience:
+      "#type": radios
+      "#title": "How much experience do you have with digital technology?"
+      "#options":
+        1: "1 — none"
+        2: "2"
+        3: "3"
+        4: "4"
+        5: "5"
+        6: "6"
+        7: "7 — advanced / extensive"
+    interests:
+      "#type": checkboxes
+      "#title": "What are your interests?"
+      "#options":
+        partner_consulting: "Partner - consulting/development"
+        partner_outreach: "Partner - outreach/training"
+        individual_leisure: "Individual - leisure/recreational"
+        individual_household: "Individual - household"
+        group_cause: "Group - cause/professional"
+        group_leisure: "Group - leisure/recreational"
+        group_family: "Group - family/household"
+        business_extraction: "Business - extraction/harvesting"
+        business_manufacturing: "Business - manufacturing/processing"
+        business_distribution: "Business - distribution, retail/wholesale"
+        business_consumer: "Business - consumer and business services"
+        business_rnd: "Business - research and development services"
+        public_agency: "Public agency/institution"
+    street_address:
+      "#type": textfield
+      "#title": "Street address"
+    phone:
+      "#type": tel
+      "#title": "Phone number"
+    birth_date:
+      "#type": date
+      "#title": "Birth date"
+  actions:
+    "#type": webform_actions
+    "#title": "Submit"
+css: ''
+javascript: ''
+settings:
+  ajax: false
+  ajax_scroll_top: form
+  ajax_progress_type: ''
+  ajax_effect: ''
+  ajax_speed: null
+  page: true
+  page_submit_path: /membership
+  page_confirm_path: /membership/thanks
+  page_theme_name: ''
+  form_title: both
+  form_submit_once: false
+  form_open_message: ''
+  form_close_message: ''
+  form_exception_message: ''
+  form_previous_submissions: true
+  form_confidential: false
+  form_confidential_message: ''
+  form_disable_remote_addr: false
+  form_convert_anonymous: false
+  form_prepopulate: false
+  form_prepopulate_source_entity: false
+  form_prepopulate_source_entity_required: false
+  form_prepopulate_source_entity_type: ''
+  form_unsaved: false
+  form_disable_back: false
+  form_submit_back: false
+  form_disable_autocomplete: false
+  form_novalidate: false
+  form_disable_inline_errors: false
+  form_required: false
+  form_autofocus: false
+  form_details_toggle: false
+  form_reset: false
+  form_access_denied: default
+  form_access_denied_title: ''
+  form_access_denied_message: ''
+  form_access_denied_attributes: {}
+  form_file_limit: ''
+  form_file_limit_message: ''
+  form_attributes: {}
+  form_method: ''
+  form_action: ''
+  share: false
+  share_node: false
+  share_theme_name: ''
+  share_title: true
+  share_page_body_attributes: {}
+  submission_label: ''
+  submission_exception_message: ''
+  submission_locked_message: ''
+  submission_log: false
+  submission_excluded_elements: {}
+  submission_exclude_empty: false
+  submission_exclude_empty_checkbox: false
+  submission_views: {}
+  submission_views_replace: {}
+  submission_user_columns: {}
+  submission_user_duplicate: false
+  submission_access_denied: default
+  submission_access_denied_title: ''
+  submission_access_denied_message: ''
+  submission_access_denied_attributes: {}
+  previous_submission_message: ''
+  previous_submissions_message: ''
+  autofill: false
+  autofill_message: ''
+  autofill_excluded_elements: {}
+  wizard_progress_bar: true
+  wizard_progress_pages: false
+  wizard_progress_percentage: false
+  wizard_progress_link: false
+  wizard_progress_states: false
+  wizard_start_label: ''
+  wizard_preview_link: false
+  wizard_confirmation: true
+  wizard_confirmation_label: ''
+  wizard_auto_forward: true
+  wizard_auto_forward_hide_next_button: false
+  wizard_keyboard: true
+  wizard_track: ''
+  wizard_prev_button_label: ''
+  wizard_next_button_label: ''
+  wizard_toggle: false
+  wizard_toggle_show_label: ''
+  wizard_toggle_hide_label: ''
+  wizard_page_type: container
+  wizard_page_title_tag: h2
+  preview: 0
+  preview_label: ''
+  preview_title: ''
+  preview_message: ''
+  preview_attributes: {}
+  preview_excluded_elements: {}
+  preview_exclude_empty: true
+  preview_exclude_empty_checkbox: false
+  draft: none
+  draft_multiple: false
+  draft_auto_save: false
+  draft_saved_message: ''
+  draft_loaded_message: ''
+  draft_pending_single_message: ''
+  draft_pending_multiple_message: ''
+  confirmation_type: inline
+  confirmation_url: ''
+  confirmation_title: Thanks for applying!
+  confirmation_message: <p>We've received your application and will get back to you within a week. In the meantime, take a look around the site, follow us on the socials, or reply to the welcome email if you want to start a conversation right away.</p>
+  confirmation_attributes: {}
+  confirmation_back: true
+  confirmation_back_label: Back to home
+  confirmation_back_attributes: {}
+  confirmation_exclude_query: false
+  confirmation_exclude_token: false
+  confirmation_update: false
+  limit_total: null
+  limit_total_interval: null
+  limit_total_message: ''
+  limit_total_unique: false
+  limit_user: null
+  limit_user_interval: null
+  limit_user_message: ''
+  limit_user_unique: false
+  entity_limit_total: null
+  entity_limit_total_interval: null
+  entity_limit_user: null
+  entity_limit_user_interval: null
+  purge: none
+  purge_days: null
+  results_disabled: false
+  results_disabled_ignore: false
+  results_customize: false
+  token_view: false
+  token_update: false
+  token_delete: false
+  serial_disabled: false
+access:
+  create:
+    roles:
+    - anonymous
+    - authenticated
+    users: {}
+    permissions: {}
+  view_any:
+    roles:
+    - administrator
+    users: {}
+    permissions: {}
+  update_any:
+    roles:
+    - administrator
+    users: {}
+    permissions: {}
+  delete_any:
+    roles:
+    - administrator
+    users: {}
+    permissions: {}
+  purge_any:
+    roles:
+    - administrator
+    users: {}
+    permissions: {}
+  view_own:
+    roles: {}
+    users: {}
+    permissions: {}
+  update_own:
+    roles: {}
+    users: {}
+    permissions: {}
+  delete_own:
+    roles: {}
+    users: {}
+    permissions: {}
+  administer:
+    roles: {}
+    users: {}
+    permissions: {}
+  test:
+    roles: {}
+    users: {}
+    permissions: {}
+  configuration:
+    roles: {}
+    users: {}
+    permissions: {}
+handlers:
+  email_more_info:
+    id: email
+    handler_id: email_more_info
+    label: 'Email: more info request'
+    notes: ''
+    status: true
+    conditions:
+      enabled:
+        :input[name="intent"]:
+          value: more_info
+    weight: 0
+    settings:
+      states:
+      - completed
+      to_mail: membership@example.org
+      to_options: {}
+      bcc_mail: ''
+      bcc_options: {}
+      cc_mail: ''
+      cc_options: {}
+      from_mail: _default
+      from_options: {}
+      from_name: _default
+      reply_to: ''
+      return_path: ''
+      sender_mail: ''
+      sender_name: ''
+      # Notification mail carries NO submitted values — not in the body, and not
+      # in the subject either. the client, 2026-08-21: "The notification emails really
+      # don't need any data in them, they just need to say 'you've got a
+      # submission.'" A name or address in a SUBJECT travels through mail logs,
+      # spam filters and inbox previews, so subjects are in scope too. The
+      # serial + link keep it actionable while the data stays in one place.
+      # See docs/DATA-HANDLING.md. (#327)
+      subject: 'example.org: information request'
+      body: |-
+        Someone asked for information about example.org.
+
+        Submission #[webform_submission:serial]
+        [webform_submission:url]
+
+        This notification contains no submitted details by design.
+      excluded_elements: {}
+      ignore_access: false
+      exclude_empty: true
+      exclude_empty_checkbox: false
+      exclude_attachments: false
+      # Plain text: the body is a few lines and a URL, and with html:true the
+      # newlines collapse into one run-on line. Nothing here needs markup.
+      html: false
+      attachments: false
+      twig: false
+      theme_name: ''
+      langcode: ''
+      parameters: {}
+      debug: false
+  email_updates:
+    id: email
+    handler_id: email_updates
+    label: 'Email: updates list'
+    notes: ''
+    status: true
+    conditions:
+      enabled:
+        :input[name="intent"]:
+          value: updates
+    weight: 0
+    settings:
+      states:
+      - completed
+      to_mail: membership@example.org
+      to_options: {}
+      bcc_mail: ''
+      bcc_options: {}
+      cc_mail: ''
+      cc_options: {}
+      from_mail: _default
+      from_options: {}
+      from_name: _default
+      reply_to: ''
+      return_path: ''
+      sender_mail: ''
+      sender_name: ''
+      # No submitted values in body or subject — see email_more_info above.
+      subject: 'example.org: updates list request'
+      body: |-
+        Someone asked to be added to the updates list (max two per month).
+
+        Submission #[webform_submission:serial]
+        [webform_submission:url]
+
+        This notification contains no submitted details by design.
+      excluded_elements: {}
+      ignore_access: false
+      exclude_empty: true
+      exclude_empty_checkbox: false
+      exclude_attachments: false
+      # Plain text: the body is a few lines and a URL, and with html:true the
+      # newlines collapse into one run-on line. Nothing here needs markup.
+      html: false
+      attachments: false
+      twig: false
+      theme_name: ''
+      langcode: ''
+      parameters: {}
+      debug: false
+  email_join:
+    id: email
+    handler_id: email_join
+    label: 'Email: membership application'
+    notes: ''
+    status: true
+    conditions:
+      enabled:
+        :input[name="intent"]:
+          value: join
+    weight: 0
+    settings:
+      states:
+      - completed
+      to_mail: membership@example.org
+      to_options: {}
+      bcc_mail: ''
+      bcc_options: {}
+      cc_mail: ''
+      cc_options: {}
+      from_mail: _default
+      from_options: {}
+      from_name: _default
+      reply_to: ''
+      return_path: ''
+      sender_mail: ''
+      sender_name: ''
+      # This is the one that mattered most. `body: _default` rendered the ENTIRE
+      # submission into the mail — street address, phone and date of birth — and
+      # the subject carried the applicant's full name. Eleven applications went
+      # out that way before this changed. No submitted values in either now.
+      subject: 'example.org: new membership application'
+      body: |-
+        A new membership application was submitted.
+
+        Submission #[webform_submission:serial]
+        [webform_submission:url]
+
+        This notification contains no submitted details by design.
+      excluded_elements: {}
+      ignore_access: false
+      exclude_empty: true
+      exclude_empty_checkbox: false
+      exclude_attachments: false
+      # Plain text: the body is a few lines and a URL, and with html:true the
+      # newlines collapse into one run-on line. Nothing here needs markup.
+      html: false
+      attachments: false
+      twig: false
+      theme_name: ''
+      langcode: ''
+      parameters: {}
+      debug: false
+variants: {}

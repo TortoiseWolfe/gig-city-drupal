@@ -1,0 +1,59 @@
+global:
+  version: VERSION
+  css:
+    theme:
+      src/fonts.css:
+        preprocess: false
+      build/main.min.css:
+        # Avoid attempting to re-minify main.min.css. Also ensure it's served in
+        # its own right so that browsers only download it once, instead of via
+        # aggregates where it may get duplicated across files.
+        preprocess: false
+        minified: true
+      src/theme.css:
+        preprocess: false
+  js:
+    # Copy-to-clipboard button on every code block, sitewide (the tutorial blog
+    # series is full of copy-paste commands). Pure DOMContentLoaded sweep, no
+    # MutationObserver — see js/code-copy.js header. Styling in
+    # src/cd-code-copy.css (imported into main.css).
+    js/code-copy.js: { attributes: { defer: true } }
+    # Anchor scroll-offset (#212): measure the sticky nav's real height and set
+    # html scroll-padding-top so in-page (#anchor) jumps clear it on every page.
+    # The sticky height varies (banner + navbar + breadcrumb on home; less on
+    # interior pages), so a single hard-coded scroll-margin can't be right — see
+    # js/anchor-offset.js header. CSS fallback lives on `html` in theme.css.
+    js/anchor-offset.js: { attributes: { defer: true } }
+
+messages:
+  version: VERSION
+  js:
+    lib/messages.js: {}
+  dependencies:
+    - core/drupal
+    - core/once
+
+# Per the client's May 14 review of the event detail page: external links in
+# event body content (e.g. eventbrite ticket URLs) rendered as bare
+# anchors with no target/rel, so clicking left the site. This library
+# wires the existing-but-orphaned js/external-links.js scanner —
+# DOMContentLoaded sweeps every <a href="https?://..."> whose host
+# differs from window.location.hostname and adds target=_blank
+# rel=noopener. Pure DOM scan, no MutationObserver — does NOT touch
+# the broken pattern from commit 296b909 / 6dd8f20.
+external-links:
+  version: VERSION
+  js:
+    js/external-links.js: { attributes: { defer: true } }
+
+# Subscribe-disclosure enhancements (click-outside-closes, Esc-closes,
+# copy-to-clipboard for the manual URL). Attached from the two calendar
+# templates that render the disclosure:
+#   - views-view--events--page-month.html.twig (/calendar listing)
+#   - node--event--full.html.twig (per-event detail)
+# See themes/byte_theme/js/calendar-subscribe.js header for the safety
+# rationale (no MutationObserver, no FullCalendar DOM interaction).
+calendar-subscribe:
+  version: VERSION
+  js:
+    js/calendar-subscribe.js: { attributes: { defer: true } }

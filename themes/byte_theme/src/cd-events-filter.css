@@ -1,0 +1,787 @@
+/* FullCalendar header toolbar — one clean row: today/prev/next on the
+   left, the "May 2026" title centered, month/week toggle on the right.
+   Without this, the toolbar chunks had no layout rules and (combined with
+   the old page_month CSS grid) ended up stranded bottom-left, detached
+   from the month/week toggle. Flex with space-between keeps the three
+   chunks anchored left / center / right at any width. Covers both the
+   legacy (.fc-toolbar / .fc-left|center|right) and modern
+   (.fc-header-toolbar / .fc-toolbar-chunk) FullCalendar class names. */
+.fc .fc-toolbar.fc-header-toolbar,
+.fc-toolbar {
+  display: flex !important;
+  flex-wrap: wrap;
+  justify-content: space-between !important;
+  align-items: center;
+  gap: 0.75rem 1rem;
+  margin-bottom: 1rem !important;
+}
+.fc-toolbar-chunk,
+.fc-toolbar .fc-left,
+.fc-toolbar .fc-center,
+.fc-toolbar .fc-right {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+/* The centered month title — give it the brand display serif so it reads
+   as an editorial heading, matching the "May 2026" treatment elsewhere. */
+.fc-toolbar-title,
+.fc-toolbar h2 {
+  font-family: var(--font-serif, "Fraunces", serif);
+  font-size: clamp(1.25rem, 2.5vw, 1.75rem);
+  color: var(--cd-river-slate);
+  margin: 0;
+}
+
+/* FullCalendar grid — "other month" day-number contrast fix.
+   FullCalendar's default applies `opacity: 0.3` to td.fc-other-month
+   on top of #b9bbbd text — the effective contrast on limestone bg
+   is 1.43:1 (below WCAG AA 4.5:1). Override both: opacity to 1 (so
+   axe stops compounding) and use a slate grey that still reads as
+   dim but clears 4.5:1. */
+.fc-other-month {
+  opacity: 1 !important;
+}
+.fc-other-month .fc-day-number {
+  /* #6b7280 hits 4.29:1 on limestone — just below AA 4.5. #4b5563
+     clears 4.5 while still reading visibly dimmer than the
+     current-month day numbers (cd-river-slate = ~7:1). */
+  color: #4b5563 !important;
+}
+
+/* Event tiles — replace fullcalendar's default #3788d8 (3.69:1 with
+   white text, below AA) with brand cd-fiber-blue which clears AA
+   easily. Both the tile background and border. */
+.fc-day-grid-event {
+  background-color: var(--cd-fiber-blue) !important;
+  border-color: var(--cd-fiber-blue) !important;
+  /* Per the client's May 13 review (#65): tiles "look like flat text and shit."
+     Add a subtle copper underline accent on the bottom edge and a softer
+     rounded corner to echo the cd-calendar-river card chrome. The accent
+     also helps tiles read as clickable affordances. */
+  border-bottom: 2px solid var(--cd-bridge-copper) !important;
+  border-radius: 4px 4px 2px 2px !important;
+  padding: 1px 4px !important;
+  transition: transform 140ms ease, box-shadow 140ms ease, background-color 140ms ease !important;
+}
+
+.fc-day-grid-event:hover,
+.fc-day-grid-event:focus-visible {
+  background-color: color-mix(in oklab, var(--cd-fiber-blue) 90%, var(--cd-grid-teal)) !important;
+  transform: translateY(-1px);
+  box-shadow:
+    0 4px 10px -4px color-mix(in oklab, var(--cd-fiber-blue) 50%, transparent),
+    0 0 0 1px color-mix(in oklab, var(--cd-bridge-copper) 60%, transparent);
+  outline: none;
+}
+
+.fc-day-grid-event,
+.fc-day-grid-event .fc-content,
+.fc-day-grid-event .fc-title,
+.fc-day-grid-event .fc-time {
+  color: #ffffff !important;
+}
+
+/* example.org — events listing filter styling.
+   Per ticket #60 polish round.
+   Targets the Better Exposed Filters block on /events views.
+   Without this, the source checkboxes render each <input> on its
+   own line above its <label> because the form-item <div>s are
+   default block-level and the inputs+labels aren't inlined.
+   Also lays the events listing as a sidebar layout on wide screens
+   — view-header (toggle) on top, then a two-column grid with the
+   filter as a left sidebar and the event list as the main column. */
+
+/* Consolidate controls onto ONE row above the calendar. Previously the
+   action buttons, the source-filter panel, and the calendar each formed
+   their own stacked full-width band (~289px of vertical controls before
+   the grid). Grid the wrapper so the source filter (left) and the action
+   buttons (right) share row 1, with the calendar spanning both columns on
+   row 2. Every child is placed explicitly so nothing lands in a phantom
+   implicit column (the bug behind earlier attempts). */
+.view-events.view-display-id-page_month {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  column-gap: 24px;
+  row-gap: 12px;
+  align-items: center;
+}
+.view-events.view-display-id-page_month > .view-filters {
+  grid-column: 1;
+  grid-row: 1;
+  margin: 0;
+}
+.view-events.view-display-id-page_month > .cd-cal__subscribe-row {
+  grid-column: 2;
+  grid-row: 1;
+  margin: 0;
+  width: auto;
+}
+.view-events.view-display-id-page_month > .view-content {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  width: 100%;
+}
+/* Strip the source filter's padded box chrome → a slim inline strip
+   ("Source: [ ] … [ ]") instead of a 155px teal panel. */
+.view-events.view-display-id-page_month .bef-exposed-form .views-exposed-form,
+.view-events.view-display-id-page_month form.views-exposed-form.bef-exposed-form {
+  flex-direction: row;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+}
+.view-events.view-display-id-page_month .bef-exposed-form .form-checkboxes.bef-checkboxes {
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+}
+.view-events.view-display-id-page_month .bef-exposed-form fieldset[id*="edit-source"] > legend {
+  margin: 0 8px 0 0;
+  float: none;
+}
+/* Narrow screens: stack filter → buttons → calendar. */
+@media (max-width: 860px) {
+  .view-events.view-display-id-page_month {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    align-items: stretch;
+  }
+  .view-events.view-display-id-page_month > .cd-cal__subscribe-row {
+    width: 100%;
+  }
+}
+
+/* Container — give the exposed-form block some breathing room and
+   align the legend label visually with the items. */
+.bef-exposed-form .views-exposed-form,
+form.views-exposed-form.bef-exposed-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 18px 0 24px;
+  padding: 18px 22px;
+  background: rgba(13, 115, 119, 0.05);
+  border: 1px solid rgba(10, 77, 140, 0.12);
+  border-radius: 6px;
+}
+
+/* The "Source" fieldset wrapper. */
+.bef-exposed-form fieldset[id*="edit-source"] {
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+.bef-exposed-form fieldset[id*="edit-source"] > legend {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--cd-grid-teal);
+  margin-bottom: 10px;
+  padding: 0;
+}
+
+/* Inline each checkbox + label as a single row. */
+.bef-exposed-form .form-checkboxes.bef-checkboxes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+}
+.bef-exposed-form .form-checkboxes.bef-checkboxes .js-form-item,
+.bef-exposed-form .form-checkboxes.bef-checkboxes .form-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+.bef-exposed-form .form-checkboxes.bef-checkboxes input[type="checkbox"] {
+  margin: 0;
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  accent-color: var(--cd-grid-teal);
+  cursor: pointer;
+}
+.bef-exposed-form .form-checkboxes.bef-checkboxes label,
+.bef-exposed-form .form-checkboxes.bef-checkboxes label.option {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  color: var(--cd-river-slate);
+  cursor: pointer;
+  margin: 0;
+  user-select: none;
+}
+.bef-exposed-form .form-checkboxes.bef-checkboxes label:hover {
+  color: var(--cd-fiber-blue);
+}
+
+/* Reset button — hidden by autosubmit but keep it accessible for
+   keyboard users who need to clear filters. */
+.bef-exposed-form .form-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 4px;
+}
+.bef-exposed-form .form-actions [data-bef-auto-submit-click],
+.bef-exposed-form .form-actions input[type="submit"] {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 500;
+  padding: 6px 14px;
+  border-radius: 4px;
+  border: 1px solid rgba(10, 77, 140, 0.25);
+  background: transparent;
+  color: var(--cd-river-slate);
+  cursor: pointer;
+}
+.bef-exposed-form .form-actions input[type="submit"]:hover {
+  background: var(--cd-grid-teal);
+  color: white;
+  border-color: var(--cd-grid-teal);
+}
+
+/* Editorial breathing room above the calendar title — page used to
+   mount directly under the navbar with zero margin. Per the client's May 14
+   review. Drupal emits .path-calendar for the listing AND
+   .page-node-type-event for the event detail pages (the slug-specific
+   class .path-calendar-* is for the URL path only, not the node bundle). */
+.view-events.view-display-id-page_month,
+.path-calendar main,
+.page-node-type-event main {
+  padding-top: clamp(2rem, 4vw, 3.5rem);
+}
+
+/* Subscribe link above the calendar grid. Per the client's May 13/14 review
+   (#64–#65 sibling tickets): the /events/ics endpoint was previously
+   invisible, then "looked like plain text." Lead with solid color +
+   copper accent so it reads as a CTA from a glance, not a text link. */
+.cd-cal__subscribe-row {
+  display: flex;
+  justify-content: flex-end;
+  margin: 0 0 1.25rem;
+}
+
+@media (min-width: 900px) {
+  /* On wide screens the events grid has a two-column layout (filter
+     sidebar + calendar). Place the subscribe row above that grid by
+     letting it sit in the natural document flow above .view-header. */
+  .cd-cal__subscribe-row {
+    margin-bottom: 0.75rem;
+  }
+}
+
+.cd-cal__subscribe-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.7rem 1.25rem 0.75rem;
+  font-family: var(--font-sans, "Inter", sans-serif);
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  color: white;
+  background: var(--cd-fiber-blue);
+  border: 1px solid var(--cd-fiber-blue);
+  border-bottom: 3px solid var(--cd-bridge-copper);
+  border-radius: 0.5rem 0.5rem 0.25rem 0.25rem;
+  text-decoration: none;
+  box-shadow:
+    0 1px 0 0 rgba(255, 255, 255, 0.4) inset,
+    0 8px 18px -10px color-mix(in oklab, var(--cd-fiber-blue) 70%, transparent),
+    0 2px 4px -2px color-mix(in oklab, var(--cd-river-slate) 25%, transparent);
+  transition:
+    transform 140ms ease,
+    background-color 140ms ease,
+    box-shadow 140ms ease,
+    border-color 140ms ease;
+}
+
+.cd-cal__subscribe-btn:hover {
+  background: color-mix(in oklab, var(--cd-fiber-blue) 88%, var(--cd-grid-teal));
+  border-color: color-mix(in oklab, var(--cd-fiber-blue) 88%, var(--cd-grid-teal));
+  transform: translateY(-1px);
+  box-shadow:
+    0 1px 0 0 rgba(255, 255, 255, 0.4) inset,
+    0 14px 26px -12px color-mix(in oklab, var(--cd-fiber-blue) 60%, transparent),
+    0 4px 8px -3px color-mix(in oklab, var(--cd-river-slate) 30%, transparent);
+}
+
+.cd-cal__subscribe-btn:active {
+  transform: translateY(0);
+  box-shadow:
+    0 1px 0 0 rgba(255, 255, 255, 0.4) inset,
+    0 4px 10px -6px color-mix(in oklab, var(--cd-fiber-blue) 70%, transparent);
+}
+
+.cd-cal__subscribe-btn:focus-visible {
+  outline: 2px solid var(--cd-bridge-copper);
+  outline-offset: 3px;
+}
+
+.cd-cal__subscribe-icon {
+  width: 1.05rem;
+  height: 1.05rem;
+  flex: none;
+}
+
+/* Tiny "+" badge bottom-right of the icon to read as "add to calendar". */
+.cd-cal__subscribe-btn::before {
+  content: "";
+  position: absolute;
+  top: 0.55rem;
+  left: 1.5rem;
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 999px;
+  background: var(--cd-bridge-copper);
+  box-shadow: 0 0 0 2px var(--cd-fiber-blue);
+  pointer-events: none;
+}
+
+/* --- Event detail page polish (the client May 14) --- */
+
+/* Event detail body content — Drupal default node render emits bare
+   <p>/<a> with no field-wrapper classes, so we target by body
+   page-class and walk down to anchors inside the article. */
+body.page-node-type-event article a {
+  color: var(--cd-fiber-blue);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklab, var(--cd-bridge-copper) 70%, transparent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  word-break: break-word;
+  transition: color 140ms ease, text-decoration-color 140ms ease;
+}
+
+/* Don't double-style the iCal button — it's an anchor too but has
+   its own treatment. The body-link rule above has higher specificity
+   (0-1-3) than the button rules (.cd-event__ical-btn { color: white }
+   at 0-1-0), so without reasserting color HERE, the body-link rule's
+   `color: var(--cd-fiber-blue)` wins and the primary Download button
+   gets fiber-blue text on fiber-blue background — invisible. Same
+   problem for the dropdown-option anchors. Reassert each button's
+   intended color so the cascade can't strip it. */
+body.page-node-type-event article a.cd-event__ical-btn,
+body.page-node-type-event article a.cd-cal__subscribe-btn,
+body.page-node-type-event article a.cd-event__cta-primary {
+  color: white;
+  text-decoration: none;
+}
+
+body.page-node-type-event article a.cd-event__ical-btn--secondary,
+body.page-node-type-event article a.cd-cal__subscribe-btn--secondary,
+body.page-node-type-event article a.cd-event__cta-secondary {
+  color: var(--cd-fiber-blue);
+  text-decoration: none;
+}
+
+body.page-node-type-event article a.cd-cal__subscribe-option {
+  color: var(--cd-river-slate);
+  text-decoration: none;
+}
+
+body.page-node-type-event article a.cd-cal__subscribe-option strong {
+  color: var(--cd-fiber-blue);
+}
+
+body.page-node-type-event article a:hover,
+body.page-node-type-event article a:focus-visible {
+  color: var(--cd-grid-teal);
+  text-decoration-color: currentColor;
+}
+
+body.page-node-type-event article a.cd-event__ical-btn:hover,
+body.page-node-type-event article a.cd-cal__subscribe-btn:hover,
+body.page-node-type-event article a.cd-event__cta-primary:hover {
+  color: white;
+  text-decoration: none;
+}
+
+body.page-node-type-event article a.cd-event__ical-btn--secondary:hover,
+body.page-node-type-event article a.cd-cal__subscribe-btn--secondary:hover,
+body.page-node-type-event article a.cd-event__cta-secondary:hover {
+  /* Secondary hover inherits the .cd-event__ical-btn--secondary:hover
+     rule which uses color-mix(... teal 8%) bg + grid-teal color — but
+     the body-link `:hover { color: var(--cd-grid-teal) }` rule above
+     also matches with higher specificity than the button rule. Force
+     the grid-teal value here so the secondary hover is teal-on-white. */
+  color: var(--cd-grid-teal);
+}
+
+body.page-node-type-event article a.cd-cal__subscribe-option:hover,
+body.page-node-type-event article a.cd-cal__subscribe-option:focus-visible {
+  /* Keep dropdown option text as river-slate even on hover — the
+     bg-tint shift + outline already signal interactivity. */
+  color: var(--cd-river-slate);
+}
+
+/* Copper "leaving the site" glyph on every external link (target=_blank
+   set by js/external-links.js on DOMContentLoaded). Skip the CTA
+   buttons — they're internal app downloads, not external nav. */
+body.page-node-type-event article a[target="_blank"]:not(.cd-event__ical-btn):not(.cd-cal__subscribe-btn)::after {
+  content: " \2197";
+  font-size: 0.85em;
+  vertical-align: 0.05em;
+  color: var(--cd-bridge-copper);
+  margin-left: 0.15em;
+}
+
+/* Per-event "Download this event" + "Add to your calendar" — same
+   primary/secondary split as the /calendar listing buttons. */
+.cd-event__cta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin: 0 0 1.5rem;
+}
+
+.cd-event__ical-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.7rem 1.25rem 0.75rem;
+  font-family: var(--font-sans, "Inter", sans-serif);
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: white;
+  background: var(--cd-fiber-blue);
+  border: 1px solid var(--cd-fiber-blue);
+  border-bottom: 3px solid var(--cd-bridge-copper);
+  border-radius: 0.5rem 0.5rem 0.25rem 0.25rem;
+  text-decoration: none;
+  box-shadow:
+    0 1px 0 0 rgba(255, 255, 255, 0.4) inset,
+    0 8px 18px -10px color-mix(in oklab, var(--cd-fiber-blue) 70%, transparent),
+    0 2px 4px -2px color-mix(in oklab, var(--cd-river-slate) 25%, transparent);
+  transition: transform 140ms ease, background 140ms ease, color 140ms ease, box-shadow 140ms ease;
+}
+
+.cd-event__ical-btn:hover,
+.cd-event__ical-btn:focus-visible {
+  background: color-mix(in oklab, var(--cd-fiber-blue) 88%, var(--cd-grid-teal));
+  transform: translateY(-1px);
+  box-shadow:
+    0 1px 0 0 rgba(255, 255, 255, 0.4) inset,
+    0 14px 26px -12px color-mix(in oklab, var(--cd-fiber-blue) 60%, transparent),
+    0 4px 8px -3px color-mix(in oklab, var(--cd-river-slate) 30%, transparent);
+  outline: none;
+}
+
+.cd-event__ical-btn:focus-visible {
+  outline: 2px solid var(--cd-bridge-copper);
+  outline-offset: 3px;
+}
+
+.cd-event__ical-btn svg {
+  width: 1.05rem;
+  height: 1.05rem;
+  flex: none;
+}
+
+/* Secondary variant — webcal:// subscribe. Outlined, white fill,
+   matching the /calendar listing's secondary button treatment. */
+.cd-event__ical-btn--secondary {
+  color: var(--cd-fiber-blue);
+  background: white;
+}
+
+.cd-event__ical-btn--secondary:hover,
+.cd-event__ical-btn--secondary:focus-visible {
+  background: color-mix(in oklab, var(--cd-fiber-blue) 8%, white);
+  color: var(--cd-grid-teal);
+  border-color: var(--cd-grid-teal);
+}
+
+/* --- /calendar listing: Download + Subscribe paired affordances --- */
+
+/* The subscribe row now holds TWO buttons (Download .ics + Subscribe
+   via webcal://) instead of one. Let them sit side-by-side, wrapping
+   on narrow screens. */
+.cd-cal__subscribe-row {
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+/* The second pill — "Subscribe in your calendar app" — uses the
+   secondary visual weight (white fill, fiber-blue text + border)
+   so the primary download action stays louder. */
+.cd-cal__subscribe-btn--secondary {
+  color: var(--cd-fiber-blue);
+  background: white;
+  /* Inherits .cd-cal__subscribe-btn base; just overrides the surface. */
+}
+
+.cd-cal__subscribe-btn--secondary:hover {
+  background: color-mix(in oklab, var(--cd-fiber-blue) 8%, white);
+  color: var(--cd-grid-teal);
+  border-color: var(--cd-grid-teal);
+}
+
+/* Hide the copper node-dot on the secondary button — visual noise. */
+.cd-cal__subscribe-btn--secondary::before {
+  display: none;
+}
+
+/* Admin-only "Manage calendars" control — a secondary button with a
+   subtle copper left-accent + copper gear icon so editors can tell it
+   apart from the visitor Download/Subscribe actions in the same row.
+   `margin-left:auto` pushes it to the far right, visually separating the
+   editor tool from the visitor button group. Gated in the template on
+   `access feed overview`. (#60 Ask 4; restyle — replaces the old ghosted
+   .cd-cal-admin__link link.) */
+.cd-cal__subscribe-btn--admin {
+  margin-left: auto;                       /* far-right: separate from visitor buttons */
+  border-left: 3px solid var(--cd-bridge-copper);
+}
+.cd-cal__subscribe-btn--admin .cd-cal__subscribe-icon {
+  color: var(--cd-bridge-copper-deep);     /* AA-safe copper for the small icon */
+}
+.cd-cal__subscribe-btn--admin:hover .cd-cal__subscribe-icon,
+.cd-cal__subscribe-btn--admin:focus-visible .cd-cal__subscribe-icon {
+  color: var(--cd-grid-teal);              /* match the secondary button's hover text shift */
+}
+/* When the row wraps on narrow screens, reset margin-left:auto so the
+   button wraps naturally instead of being shoved onto its own line. */
+@media (max-width: 560px) {
+  .cd-cal__subscribe-btn--admin {
+    margin-left: 0;
+  }
+}
+
+/* --- Subscribe disclosure (replaces the bare webcal:// button) ---
+ *
+ * Native <details>/<summary>, no JS. The disclosure exposes three
+ * platform-specific routes to the SAME /events/ics subscription URL
+ * (Apple Calendar / Outlook desktop via webcal://, Google Calendar
+ * via calendar.google.com helper, plus a copy-paste fallback for
+ * Outlook web / Thunderbird / Linux clients). Used on both the
+ * /calendar listing page and per-event detail pages — sharing the
+ * .cd-cal__subscribe-summary + .cd-cal__subscribe-options + child
+ * classes.
+ */
+
+.cd-cal__subscribe-details {
+  position: relative;
+}
+
+/* Suppress the default <summary> disclosure triangle so our chevron SVG
+   is the only indicator. Chrome/Edge use ::-webkit-details-marker,
+   Firefox uses ::marker, and list-style: none covers spec-compliant. */
+.cd-cal__subscribe-summary::-webkit-details-marker { display: none; }
+.cd-cal__subscribe-summary::marker { content: ""; }
+.cd-cal__subscribe-summary {
+  list-style: none;
+  cursor: pointer;
+}
+
+.cd-cal__subscribe-chevron {
+  width: 0.85rem;
+  height: 0.85rem;
+  margin-left: 0.15rem;
+  flex: none;
+  transition: transform 140ms ease;
+}
+
+.cd-cal__subscribe-details[open] .cd-cal__subscribe-chevron {
+  transform: rotate(180deg);
+}
+
+/* Dropdown panel: absolute-positioned on desktop so the calendar grid
+   below it doesn't get pushed down when the disclosure opens. Anchored
+   to the summary's LEFT edge — the subscribe-row sits in a narrow
+   sidebar column on the events view (~240px), so a right-anchored
+   panel of min-width 18rem would clip off the viewport's left edge.
+   Extending rightward into the calendar grid area gives it room to
+   breathe without overlapping anything important. Stacks on mobile
+   (see @media block below). */
+.cd-cal__subscribe-options {
+  position: absolute;
+  top: calc(100% + 0.4rem);
+  left: 0;
+  z-index: 20;
+  min-width: 18rem;
+  max-width: min(24rem, calc(100vw - 2rem));
+  background: white;
+  border: 1px solid var(--cd-fiber-blue);
+  border-radius: 0.5rem;
+  box-shadow:
+    0 12px 32px -8px color-mix(in oklab, var(--cd-river-slate) 35%, transparent),
+    0 2px 8px -2px color-mix(in oklab, var(--cd-river-slate) 20%, transparent);
+  padding: 0.5rem;
+  display: grid;
+  gap: 0.35rem;
+}
+
+.cd-cal__subscribe-option {
+  display: block;
+  padding: 0.65rem 0.75rem 0.7rem;
+  border-radius: 0.4rem;
+  text-decoration: none;
+  color: var(--cd-river-slate);
+  background: color-mix(in oklab, var(--cd-fiber-blue) 3%, white);
+}
+
+.cd-cal__subscribe-option:hover,
+.cd-cal__subscribe-option:focus-visible {
+  background: color-mix(in oklab, var(--cd-fiber-blue) 8%, white);
+  outline: 2px solid var(--cd-bridge-copper);
+  outline-offset: 2px;
+}
+
+.cd-cal__subscribe-option strong {
+  display: block;
+  color: var(--cd-fiber-blue);
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+
+.cd-cal__subscribe-option span {
+  display: block;
+  font-size: 0.85rem;
+  color: var(--cd-river-slate);
+  margin-top: 0.15rem;
+}
+
+/* Manual / fallback row is a <div>, not an <a> — don't fake hover. */
+.cd-cal__subscribe-option--manual {
+  cursor: default;
+}
+
+.cd-cal__subscribe-option--manual:hover,
+.cd-cal__subscribe-option--manual:focus-visible {
+  background: color-mix(in oklab, var(--cd-fiber-blue) 3%, white);
+  outline: none;
+}
+
+.cd-cal__subscribe-url {
+  display: block;
+  margin-top: 0.4rem;
+  padding: 0.4rem 0.55rem;
+  background: white;
+  border: 1px solid color-mix(in oklab, var(--cd-fiber-blue) 30%, transparent);
+  border-radius: 0.3rem;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 0.8rem;
+  color: var(--cd-fiber-blue);
+  word-break: break-all;
+  user-select: all;
+}
+
+/* Wrap the manual URL <code> + the Copy button in a flex row so the
+   button sits to the right of the URL. The .cd-cal__subscribe-url
+   inside the row overrides its block-display + top-margin so it
+   aligns with the button vertically. JS handler in
+   themes/byte_theme/js/calendar-subscribe.js. */
+.cd-cal__subscribe-url-row {
+  margin-top: 0.4rem;
+  display: flex;
+  align-items: stretch;
+  gap: 0.35rem;
+}
+
+.cd-cal__subscribe-url-row .cd-cal__subscribe-url {
+  margin-top: 0;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.cd-cal__subscribe-copy {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.4rem 0.65rem;
+  background: var(--cd-fiber-blue);
+  color: white;
+  border: 1px solid var(--cd-fiber-blue);
+  border-radius: 0.3rem;
+  font-family: var(--font-sans, "Inter", sans-serif);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 140ms ease, border-color 140ms ease;
+}
+
+.cd-cal__subscribe-copy:hover,
+.cd-cal__subscribe-copy:focus-visible {
+  background: color-mix(in oklab, var(--cd-fiber-blue) 88%, var(--cd-grid-teal));
+  border-color: color-mix(in oklab, var(--cd-fiber-blue) 88%, var(--cd-grid-teal));
+  outline: 2px solid var(--cd-bridge-copper);
+  outline-offset: 2px;
+}
+
+.cd-cal__subscribe-copy--success {
+  background: color-mix(in oklab, var(--cd-grid-teal) 65%, var(--cd-fiber-blue));
+  border-color: color-mix(in oklab, var(--cd-grid-teal) 65%, var(--cd-fiber-blue));
+}
+
+/* Mobile: stack the panel below the summary instead of floating it,
+   so a narrow viewport doesn't clip the panel against the right edge. */
+@media (max-width: 600px) {
+  .cd-cal__subscribe-options {
+    position: static;
+    margin-top: 0.5rem;
+    min-width: 0;
+    max-width: 100%;
+    width: 100%;
+  }
+}
+
+/* Today button (the client May 16 + May 20). FullCalendar marks `.fc-today-button`
+   as `disabled` whenever the current month/week is in view — which is the
+   default landing state on /calendar. The original removal (#65 era) was
+   to avoid that "dead chrome" reading. the client has now asked twice for the
+   functional behavior back, so the button is restored and the disabled
+   state is styled as a quiet "you are currently focused on today"
+   affordance instead of broken-looking chrome.
+
+   No JS — the May 13 attempt at attribute-stripping (commit 296b909,
+   reverted in 721d576) regressed the grid render. CSS-only is enough. */
+.fc-today-button {
+  /* When ENABLED (i.e. the user has navigated away from current month/week):
+     match the cd-fiber-blue treatment of other toolbar buttons. */
+  background-color: var(--cd-fiber-blue) !important;
+  border-color: var(--cd-fiber-blue) !important;
+  color: #ffffff !important;
+  transition: background-color 140ms ease, opacity 140ms ease !important;
+}
+.fc-today-button:hover,
+.fc-today-button:focus-visible {
+  background-color: color-mix(in oklab, var(--cd-fiber-blue) 90%, var(--cd-grid-teal)) !important;
+  outline: 2px solid var(--cd-bridge-copper) !important;
+  outline-offset: 2px;
+}
+
+.fc-today-button:disabled,
+.fc-today-button[disabled] {
+  /* Quiet disabled state — still visibly a button, no hover lift, dimmer
+     but still WCAG-AA-readable (white on fiber-blue at 60% opacity clears
+     3:1 for non-text contrast per WCAG 1.4.11). Communicates "you're
+     already here" without communicating "this is broken." */
+  background-color: var(--cd-fiber-blue) !important;
+  border-color: var(--cd-fiber-blue) !important;
+  color: #ffffff !important;
+  opacity: 0.55 !important;
+  cursor: default !important;
+}
+.fc-today-button:disabled:hover,
+.fc-today-button[disabled]:hover {
+  /* Suppress hover affordance when disabled — no color shift, no outline. */
+  background-color: var(--cd-fiber-blue) !important;
+  outline: none !important;
+}
+
+/* (Removed the old standalone .cd-cal-admin / .cd-cal-admin__link rules —
+   the "Manage calendars" control is now a secondary button inside the
+   subscribe-row. See .cd-cal__subscribe-btn--admin near the --secondary
+   rule above. The cd-cal-admin__link class is retained ON the anchor for
+   the e2e selector, but inherits the subscribe-btn styling now.) */

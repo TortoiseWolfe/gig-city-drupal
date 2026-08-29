@@ -1,0 +1,31 @@
+<!--
+  Moccasin Bend — the Tennessee River U-loop visible from Lookout Mountain.
+  Most uniquely-Gig City aerial shape that exists. Community nodes
+  gathered around the bend point. Used for the Hack Sessions feature card
+  (community gathering at the geographic heart of the city).
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none"
+     stroke="currentColor" stroke-width="1.6"
+     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <!-- River entering top-left, looping south, exiting top-right -->
+  <path d="M2 8 C 6 10, 10 14, 12 22 C 14 32, 12 42, 18 50 C 26 60, 38 60, 46 50 C 52 42, 50 32, 52 22 C 54 14, 58 10, 62 8"
+        stroke-width="2.2"/>
+  <!-- Flow ticks -->
+  <path d="M6 12 L9 13 M56 12 L59 13" stroke-width="1" opacity="0.5"/>
+  <!-- Moccasin Bend peninsula outline (subtle) -->
+  <path d="M18 22 C 22 30, 22 40, 26 46 C 30 50, 34 50, 38 46 C 42 40, 42 30, 46 22"
+        stroke-dasharray="1.5 2.5" opacity="0.45"/>
+  <!-- Community nodes around the bend -->
+  <circle cx="32" cy="32" r="2.5" fill="#7AB648" stroke="none"/>
+  <circle cx="22" cy="22" r="2" fill="currentColor" stroke="none"/>
+  <circle cx="42" cy="22" r="2" fill="currentColor" stroke="none"/>
+  <circle cx="20" cy="40" r="2" fill="currentColor" stroke="none"/>
+  <circle cx="44" cy="40" r="2" fill="currentColor" stroke="none"/>
+  <circle cx="32" cy="48" r="2" fill="currentColor" stroke="none"/>
+  <!-- Node connections -->
+  <line x1="22" y1="22" x2="32" y2="32" stroke-width="1" opacity="0.5"/>
+  <line x1="42" y1="22" x2="32" y2="32" stroke-width="1" opacity="0.5"/>
+  <line x1="20" y1="40" x2="32" y2="32" stroke-width="1" opacity="0.5"/>
+  <line x1="44" y1="40" x2="32" y2="32" stroke-width="1" opacity="0.5"/>
+  <line x1="32" y1="48" x2="32" y2="32" stroke-width="1" opacity="0.5"/>
+</svg>

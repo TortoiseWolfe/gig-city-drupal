@@ -1,0 +1,160 @@
+/**
+ * @file cd-app-gallery.tailwind.css
+ * Gallery of the co-op's standard apps (#75). Mirrors cd-mini-card-grid's
+ * card vocabulary, minus the icon column (apps are name + description).
+ */
+
+.cd-ag {
+  position: relative;
+  padding: 64px 0;
+  /* Anchor offset now global — html scroll-padding-top + anchor-offset.js (#212). */
+}
+
+.cd-ag__eyebrow {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--cd-grid-teal);
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.cd-ag__eyebrow::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--cd-bridge-copper);
+  flex-shrink: 0;
+}
+
+.cd-ag__heading {
+  font-family: var(--font-serif);
+  font-weight: 500;
+  font-size: clamp(32px, 3.6vw, 52px);
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+  margin: 0 0 18px;
+  color: var(--cd-river-slate);
+  font-variation-settings: "opsz" 96, "SOFT" 30;
+  font-feature-settings: "ss01", "liga";
+  max-width: 22ch;
+}
+.cd-ag__heading em {
+  font-style: italic;
+  font-weight: 400;
+  color: var(--cd-grid-teal);
+}
+
+.cd-ag__intro {
+  max-width: 56ch;
+  font-size: 18px;
+  line-height: 1.55;
+  color: var(--cd-river-slate);
+  opacity: 0.85;
+  margin: 0 0 36px;
+}
+
+.cd-ag__grid {
+  list-style: none;
+  margin: 32px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 18px;
+}
+
+.cd-ag__item { margin: 0; }
+
+.cd-ag__card {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-rows: auto auto;
+  column-gap: 16px;
+  row-gap: 4px;
+  align-items: center;
+  height: 100%;
+  padding: 20px 22px;
+  background: #ffffff;
+  border: 1px solid rgba(10, 77, 140, 0.18);
+  border-radius: 6px;
+  text-decoration: none;
+  color: var(--cd-river-slate);
+  transition: transform 220ms cubic-bezier(.2,.7,.3,1),
+              border-color 200ms,
+              box-shadow 200ms;
+}
+.cd-ag__card:hover {
+  transform: translateY(-2px);
+  border-color: var(--cd-grid-teal);
+  box-shadow: 0 1px 0 rgba(10, 77, 140, 0.18),
+              0 8px 22px -10px rgba(26, 37, 47, 0.18),
+              0 0 0 4px rgba(13, 115, 119, 0.10);
+}
+
+/* Optional per-app icon (#217-followup, the client). Rendered before the
+   name; sits on its own full-width row as a small teal badge so it stacks above
+   the name/arrow row without disturbing the existing 2-col grid. */
+.cd-ag__icon {
+  grid-column: 1 / span 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  background: rgba(13, 115, 119, 0.08);
+  color: var(--cd-grid-teal);
+  margin-bottom: 4px;
+}
+.cd-ag__icon svg { width: 22px; height: 22px; }
+
+.cd-ag__name {
+  font-family: var(--font-serif);
+  font-weight: 600;
+  font-size: 20px;
+  letter-spacing: -0.012em;
+  color: var(--cd-river-slate);
+  font-variation-settings: "opsz" 28, "SOFT" 30;
+  align-self: end;
+  line-height: 1.2;
+}
+
+.cd-ag__desc {
+  grid-column: 1 / span 2;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  color: var(--cd-river-slate);
+  opacity: 0.78;
+  align-self: start;
+  line-height: 1.45;
+}
+
+.cd-ag__arrow {
+  font-family: var(--font-mono);
+  font-size: 18px;
+  color: var(--cd-bridge-copper);
+  align-self: center;
+  transition: transform 180ms;
+}
+.cd-ag__card:hover .cd-ag__arrow {
+  transform: translateX(4px);
+  color: var(--cd-grid-teal);
+}
+
+.cd-ag__coming-soon {
+  margin: 28px 0 0;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  color: var(--cd-river-slate);
+  opacity: 0.7;
+}
+
+@media (max-width: 480px) {
+  .cd-ag__grid { grid-template-columns: 1fr; gap: 14px; }
+  .cd-ag__card { padding: 16px 18px; }
+}

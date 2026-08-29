@@ -1,0 +1,124 @@
+<?php
+
+/**
+ * @file
+ * Smart Date recurrence import — Feeds target wiring + orphan-rule cleanup.
+ *
+ * The recurrence expansion itself lives in the Feeds target plugin
+ * (\Drupal\cd_smart_date_import\Feeds\Target\SmartDateRecurTarget), which MUST
+ * run during Feeds' map step — before entity validation. This file only:
+ *   1. Pins the field_when target to our plugin (hook_feeds_targets_alter), so
+ *      it deterministically wins over the stock smart_date target regardless
+ *      of plugin discovery order.
+ *   2. Deletes smart_date_rule entities orphaned by a re-import
+ *      (hook_node_presave), since Feeds clears + rebuilds the field on every
+ *      update and the stock smart_date_recur cleanup only runs on node delete.
+ *   3. Collapses the events calendar query to one row per node
+ *      (hook_query_views_events_alter), so /calendar's render cost stops being
+ *      quadratic in stored occurrences (#200).
+ */
+
+declare(strict_types=1);
+
+use Drupal\Core\Database\Query\SelectInterface;
+use Drupal\node\NodeInterface;
+use Drupal\smart_date_recur\Entity\SmartDateRule;
+use Drupal\views\ViewExecutable;
+
+/**
+ * Implements hook_feeds_targets_alter().
+ *
+ * Forces the field_when smartdate target to use our recurrence-aware plugin.
+ * FeedType::getMappingTargets() lets whichever plugin claims a field id first
+ * win (order is non-deterministic across modules); this alter — fired after
+ * all plugins register — makes the choice explicit and stable.
+ */
+function cd_smart_date_import_feeds_targets_alter(array &$targets, $feed_type) {
+  if (isset($targets['field_when'])) {
+    $targets['field_when']->setPluginId('cd_smart_date_recur_target');
+  }
+}
+
+/**
+ * Implements hook_node_presave().
+ *
+ * When a feeds re-import rebuilds an event's field_when, the smart_date_rule
+ * entities referenced by the PREVIOUS revision are no longer pointed at by any
+ * delta. Smart Date only cleans those up on node delete, so without this they
+ * accumulate (~hundreds per import run). Compare the original node's rule ids
+ * to the incoming ones and delete the difference.
+ */
+function cd_smart_date_import_node_presave(NodeInterface $node) {
+  if ($node->isNew() || $node->bundle() !== 'event' || !$node->hasField('field_when')) {
+    return;
+  }
+  $original = $node->original ?? NULL;
+  if (!$original instanceof NodeInterface || !$original->hasField('field_when')) {
+    return;
+  }
+
+  $rule_ids = static function (NodeInterface $n): array {
+    $ids = [];
+    foreach ($n->get('field_when')->getValue() as $delta) {
+      if (!empty($delta['rrule'])) {
+        $ids[(int) $delta['rrule']] = (int) $delta['rrule'];
+      }
+    }
+    return $ids;
+  };
+
+  $old = $rule_ids($original);
+  $new = $rule_ids($node);
+  $orphaned = array_diff_key($old, $new);
+  if (!$orphaned) {
+    return;
+  }
+
+  $rules = SmartDateRule::loadMultiple(array_values($orphaned));
+  foreach ($rules as $rule) {
+    $rule->delete();
+  }
+}
+
+/**
+ * Implements hook_query_TAG_alter() for the views_events tag.
+ *
+ * Collapses /calendar's result set to ONE ROW PER NODE (#200). The events
+ * view's `field_when_value >= now` filter JOINs the multi-value
+ * node__field_when table, so without a collapse the query returns one row per
+ * FUTURE OCCURRENCE — measured live: 166 rows from 13 distinct nodes (three
+ * weekly series contributed 52 rows apiece). fullcalendar_view's preprocess
+ * then serialises EVERY stored delta of each row's entity, for every row, so
+ * the render workload is O(rows x deltas x fields) — 16,556 advancedRender
+ * calls ≈ 412 s CPU, which PHP-FPM killed at max_execution_time=60 on every
+ * request: /calendar was dead sitewide, and each weekly occurrence was
+ * duplicated 52x in the emitted drupalSettings JSON. GROUP BY collapses that
+ * to one row per node (13 rows, ~8.5 s; ~2.5 s once delta hygiene lands) and
+ * each occurrence is serialised exactly once.
+ *
+ * Why THIS mechanism and not the obvious ones (all verified live on core
+ * 11.3.13, 2026-07-02):
+ * - Views' `query.options.distinct` is structurally a NO-OP for entity-field
+ *   views: Sql::query()'s distinct branch requires $this->fields to be
+ *   non-empty at check time, but entity fields render via EntityFieldRenderer
+ *   and add no SQL fields, so the branch never runs (the option + property
+ *   were confirmed set, yet no DISTINCT/GROUP BY was compiled).
+ * - Sql::addGroupBy() from hook_views_query_alter() is discarded: the groupby
+ *   array only compiles when hasAggregate is truthy (a HAVING clause or the
+ *   display's aggregation option). Enabling aggregation (`group_by: true`)
+ *   rewires every field/filter/sort handler's semantics — far riskier than
+ *   the goal.
+ * - Altering the COMPILED Select at the database layer is the stable,
+ *   documented surface: Views tags it `views_<view_id>` and attaches the view
+ *   as metadata in Sql::execute() before running it.
+ *
+ * Gated to page_month only: block_upcoming intentionally keeps
+ * one-row-per-occurrence ("next 3 occurrences" semantics with a
+ * deterministic chronological sort).
+ */
+function cd_smart_date_import_query_views_events_alter(SelectInterface $query) {
+  $view = $query->getMetaData('view');
+  if ($view instanceof ViewExecutable && $view->current_display === 'page_month') {
+    $query->groupBy('node_field_data.nid');
+  }
+}

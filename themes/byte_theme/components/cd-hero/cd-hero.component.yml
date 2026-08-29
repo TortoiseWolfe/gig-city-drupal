@@ -1,0 +1,86 @@
+"$schema": "https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json"
+name: CD Hero
+group: example.org
+status: stable
+description: |
+  Night-sky hero with an illuminated instrument-panel "spec card"
+  alongside Fraunces editorial headline copy.
+  Recipe 02 of docs/RECIPE-NN-*.md series.
+props:
+  type: object
+  required:
+    - headline
+    - lede
+  properties:
+    eyebrow:
+      type: string
+      title: Eyebrow text
+      description: Small uppercase label above the headline
+      default: ""
+      examples:
+        - "A digital co-op"
+    headline:
+      type: string
+      title: Headline (HTML allowed)
+      description: |
+        Wrap an emphasized word in <em>…</em> for the italic Fraunces
+        treatment. Line breaks render via <br>.
+      default: "Take control of your tech. Go <em>open</em>!"
+      examples:
+        - "Take control of your tech. Go <em>open</em>!"
+    lede:
+      type: string
+      title: Lede paragraph
+      description: One paragraph of body copy under the headline.
+      default: "example.org Cooperative: The World's First Digital Utility. Empowering our community with open source solutions."
+      examples:
+        - "example.org Cooperative: The World's First Digital Utility. Empowering our community with open source solutions."
+    cta_primary_label:
+      type: string
+      title: Primary CTA label
+      default: "Pre-join the co-op →"
+      examples:
+        - "Pre-join the co-op →"
+    cta_primary_href:
+      type: string
+      title: Primary CTA URL
+      default: "/contact"
+      examples:
+        - "/contact"
+    cta_secondary_label:
+      type: string
+      title: Secondary CTA label
+      default: "How it works"
+      examples:
+        - "How it works"
+    cta_secondary_href:
+      type: string
+      title: Secondary CTA URL
+      default: "/about"
+      examples:
+        - "/about"
+    pilot_call:
+      type: string
+      title: Pilot-members call-out line
+      description: |
+        Optional announcement line below the lede (e.g. "Now accepting
+        pilot members!"). Rendered as its own emphasized line. Leave
+        empty to omit.
+      default: ""
+      examples:
+        - "Now accepting pilot members!"
+    spec_title:
+      type: string
+      title: Spec card title (top-left)
+      description: |
+        Leave empty to suppress the entire spec panel and render the hero
+        copy full-width (per the client's 2026-05-20 request).
+      default: ""
+      examples:
+        - "Co-op Spec"
+    spec_id:
+      type: string
+      title: Spec card ID (top-right)
+      default: ""
+      examples:
+        - "CD · 001"

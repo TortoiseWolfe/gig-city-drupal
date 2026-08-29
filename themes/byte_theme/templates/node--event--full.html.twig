@@ -1,0 +1,163 @@
+{#
+/**
+ * @file
+ * Event detail page (/calendar/<slug>) — editorial river-themed hero.
+ *
+ * Replaces Drupal's default node render for `event` bundle in the
+ * `full` view mode. Layout:
+ *
+ *   ┌──────────────────────────────────────────────────────────────┐
+ *   │  ▓ (copper accent rule)                                       │
+ *   │  ┌──────┐   Title (Fraunces serif display)                    │
+ *   │  │  18  │   [Source pill]                                     │
+ *   │  │ MAR  │   Fri Mar 18 2026 · 8pm — 12am                      │
+ *   │  │ FRI  │   📍 Venue                                           │
+ *   │  └──────┘                                                     │
+ *   │             [Get tickets →]  [⌄ Add to your calendar ▾]       │
+ *   │                                                               │
+ *   │  ─────────────────────────────────────────────────────────    │
+ *   │  Body copy (external links get target=_blank + copper ↗ glyph │
+ *   │  via the site-wide js/external-links.js scanner).             │
+ *   └──────────────────────────────────────────────────────────────┘
+ *
+ * Origin: lifted from reverted commit 296b909 (the client's May 13 ask:
+ * "make the calendar and event pages look better, they look like flat
+ * text and shit"). The May 13 attempt was reverted because of a
+ * MutationObserver regression in cd-calendar-toolbar.js — the
+ * templates and CSS were collateral damage. This is the safe re-lift.
+ *
+ * The "Add to your calendar" CTA is a <details>/<summary> disclosure
+ * that exposes per-platform routes (Apple Calendar via webcal://,
+ * Google Calendar via action=TEMPLATE deep link, plain HTTPS URL with
+ * a copy button) — integration of Round 2 (commits 46c9977, dd0035d,
+ * b509d92) into the new editorial chrome.
+ */
+#}
+{# Variables computed in byte_theme_preprocess_node(): event_webcal_url,
+   event_https_url, event_google_url. Attached library handles click-
+   outside-closes, Esc-closes, and the copy button on the manual URL. #}
+{{ attach_library('byte_theme/calendar-subscribe') }}
+
+{% set event_tz = 'America/New_York' %}
+{% set when = node.field_when.value %}
+{% set end_when = node.field_when.end_value %}
+{% set month = when ? when|format_date('custom', 'M', event_tz)|upper : '' %}
+{% set day = when ? when|format_date('custom', 'j', event_tz) : '' %}
+{% set weekday = when ? when|format_date('custom', 'D', event_tz)|upper : '' %}
+{% set year = when ? when|format_date('custom', 'Y', event_tz) : '' %}
+{% set full_date = when ? when|format_date('custom', 'l, F j, Y', event_tz) : '' %}
+{% set start_time = when ? (when|format_date('custom', 'i', event_tz) == '00' ? when|format_date('custom', 'ga', event_tz) : when|format_date('custom', 'g:ia', event_tz)) : '' %}
+{% set end_time = end_when ? (end_when|format_date('custom', 'i', event_tz) == '00' ? end_when|format_date('custom', 'ga', event_tz) : end_when|format_date('custom', 'g:ia', event_tz)) : '' %}
+
+{% set title = label|render|striptags|trim %}
+{% set source_entity = node.field_source.entity %}
+{% set source = source_entity ? source_entity.label()|striptags|trim : '' %}
+{% set place = node.field_place.value|default('') %}
+{% set ticket_url = node.field_external_url.uri|default('') %}
+
+<article{{ attributes.addClass(['node', 'node--type-event', 'node--view-mode-full', 'cd-event']) }}>
+  <header class="cd-event__hero">
+    <div class="cd-event__date-plate" aria-hidden="true">
+      <span class="cd-event__date-month">{{ month }}</span>
+      <span class="cd-event__date-day">{{ day }}</span>
+      <span class="cd-event__date-weekday">{{ weekday }} · {{ year }}</span>
+    </div>
+    <div class="cd-event__hero-body">
+      {% if source %}
+        <span class="cd-event__source-pill">{{ source }}</span>
+      {% endif %}
+      <h1 class="cd-event__title">{{ title }}</h1>
+      <div class="cd-event__meta">
+        <span class="cd-event__when">
+          <svg class="cd-event__meta-icon" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm64-88a8,8,0,0,1-8,8H128a8,8,0,0,1-8-8V72a8,8,0,0,1,16,0v48h48A8,8,0,0,1,192,128Z"/></svg>
+          <time datetime="{{ when|format_date('custom', 'c', event_tz) }}">{{ full_date }}</time>
+          <span class="cd-event__when-time">{{ start_time }}{% if end_time %} — {{ end_time }}{% endif %}</span>
+        </span>
+        {% if place %}
+          <span class="cd-event__place">
+            <svg class="cd-event__meta-icon" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M128,16a88.1,88.1,0,0,0-88,88c0,75.3,80,132.17,83.41,134.55a8,8,0,0,0,9.18,0C136,236.17,216,179.3,216,104A88.1,88.1,0,0,0,128,16Zm0,56a32,32,0,1,1-32,32A32,32,0,0,1,128,72Z"/></svg>
+            {{ place }}
+          </span>
+        {% endif %}
+      </div>
+      <div class="cd-event__cta">
+        {% if ticket_url %}
+          <a class="cd-event__cta-primary" href="{{ ticket_url|cd_safe_href }}" target="_blank" rel="noopener noreferrer">
+            Get tickets
+            <svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M213.66,133.66l-80,80a8,8,0,0,1-11.32-11.32L188.69,136H40a8,8,0,0,1,0-16H188.69L122.34,53.66a8,8,0,0,1,11.32-11.32l80,80A8,8,0,0,1,213.66,133.66Z"/></svg>
+          </a>
+        {% endif %}
+
+        {# Subscribe disclosure — three doors to one room. Same as the
+           /calendar listing's affordance. Native <details>, no MutationObserver.
+           click-outside-closes + Esc-closes + copy-button handled by the
+           byte_theme/calendar-subscribe library attached above. #}
+        <a class="cd-event__cta-secondary" href="/events/{{ node.id }}/ics" download
+           aria-label="Download this event as an iCalendar file">
+          <svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M208,32H184V24a8,8,0,0,0-16,0v8H88V24a8,8,0,0,0-16,0v8H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32ZM72,48v8a8,8,0,0,0,16,0V48h80v8a8,8,0,0,0,16,0V48h24V80H48V48ZM208,208H48V96H208V208Zm-50.34-69.66a8,8,0,0,1,0,11.32l-24,24a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L120,148.69V112a8,8,0,0,1,16,0v36.69l10.34-10.35A8,8,0,0,1,157.66,138.34Z"/></svg>
+          Download this event (.ics)
+        </a>
+
+        {% if event_https_url %}
+          <details class="cd-cal__subscribe-details">
+            <summary class="cd-event__cta-secondary cd-cal__subscribe-summary"
+                     aria-label="Add this event to your calendar — choose your calendar app">
+              <svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">
+                <path d="M208,32H184V24a8,8,0,0,0-16,0v8H88V24a8,8,0,0,0-16,0v8H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32Zm0,176H48V96H208Z"/>
+              </svg>
+              Add to your calendar
+              <svg class="cd-cal__subscribe-chevron" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">
+                <path d="M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z"/>
+              </svg>
+            </summary>
+            <div class="cd-cal__subscribe-options" role="group" aria-label="Choose your calendar app">
+              <a class="cd-cal__subscribe-option" href="{{ event_webcal_url }}">
+                <strong>Apple Calendar &amp; Outlook</strong>
+                <span>Opens your installed calendar app</span>
+              </a>
+              {% if event_google_url %}
+                <a class="cd-cal__subscribe-option" href="{{ event_google_url }}" target="_blank" rel="noopener">
+                  <strong>Google Calendar</strong>
+                  <span>Opens calendar.google.com to add the event</span>
+                </a>
+              {% endif %}
+              <div class="cd-cal__subscribe-option cd-cal__subscribe-option--manual">
+                <strong>Other calendar app</strong>
+                <span>Paste this URL into your calendar's <em>Add by URL</em> feature:</span>
+                <div class="cd-cal__subscribe-url-row">
+                  <code class="cd-cal__subscribe-url" id="cd-cal-subscribe-url-event-{{ node.id }}">{{ event_https_url }}</code>
+                  <button type="button"
+                          class="cd-cal__subscribe-copy"
+                          data-target="cd-cal-subscribe-url-event-{{ node.id }}"
+                          aria-label="Copy event URL to clipboard">
+                    <svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" width="14" height="14">
+                      <path d="M216,32H88a8,8,0,0,0-8,8V80H40a8,8,0,0,0-8,8V216a8,8,0,0,0,8,8H168a8,8,0,0,0,8-8V176h40a8,8,0,0,0,8-8V40A8,8,0,0,0,216,32ZM160,208H48V96H160Zm48-48H176V88a8,8,0,0,0-8-8H96V48H208Z"/>
+                    </svg>
+                    <span class="cd-cal__subscribe-copy-label">Copy</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </details>
+        {% endif %}
+      </div>
+    </div>
+  </header>
+
+  {% if content.body %}
+    <div class="cd-event__body">
+      {# The cd_external_links Twig filter (byte_menu module) rewrites
+         every cross-host <a href="https?://..."> to target="_blank"
+         rel="noopener noreferrer". Defense in depth with the site-wide
+         js/external-links.js DOMContentLoaded scanner — the filter
+         applies server-side before delivery, so fast clicks during the
+         render→DOMContentLoaded window can't still navigate the
+         existing tab. See #64. #}
+      {{ content.body|render|cd_external_links }}
+    </div>
+  {% endif %}
+
+  {# Render any extra fields that landed on the node (comments, etc.)
+     without re-printing the fields we already surfaced manually. #}
+  {{ content|without('field_when', 'field_source', 'field_place', 'field_external_url', 'body', 'links') }}
+</article>

@@ -1,0 +1,37 @@
+<!--
+  Walnut Street Bridge — Warren truss with vertical posts.
+  Built 1890, 2,376 ft, painted "Walnut Street Blue."
+  Used for the Programs feature card (long-form initiatives = solid bridge).
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none"
+     stroke="currentColor" stroke-width="1.6"
+     stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
+  <!-- Top + bottom chords -->
+  <line x1="4" y1="22" x2="60" y2="22" stroke-width="1.8"/>
+  <line x1="4" y1="42" x2="60" y2="42" stroke-width="1.8"/>
+  <!-- Vertical posts -->
+  <line x1="12" y1="22" x2="12" y2="42"/>
+  <line x1="20" y1="22" x2="20" y2="42"/>
+  <line x1="28" y1="22" x2="28" y2="42"/>
+  <line x1="36" y1="22" x2="36" y2="42"/>
+  <line x1="44" y1="22" x2="44" y2="42"/>
+  <line x1="52" y1="22" x2="52" y2="42"/>
+  <!-- Warren-truss zigzag -->
+  <path d="M4 42 L12 22 L20 42 L28 22 L36 42 L44 22 L52 42 L60 22"/>
+  <!-- End portals -->
+  <line x1="4" y1="22" x2="4" y2="42" stroke-width="1.8"/>
+  <line x1="60" y1="22" x2="60" y2="42" stroke-width="1.8"/>
+  <!-- Piers into the river -->
+  <line x1="20" y1="42" x2="20" y2="54"/>
+  <line x1="44" y1="42" x2="44" y2="54"/>
+  <!-- River below -->
+  <path d="M0 58 Q16 56 32 58 T64 58" stroke-width="1" opacity="0.5"/>
+  <path d="M0 60 Q16 58 32 60 T64 60" stroke-width="1" opacity="0.3"/>
+  <!-- Rivet dots at top-chord -->
+  <circle cx="12" cy="22" r="1.2" fill="currentColor"/>
+  <circle cx="20" cy="22" r="1.2" fill="currentColor"/>
+  <circle cx="28" cy="22" r="1.2" fill="currentColor"/>
+  <circle cx="36" cy="22" r="1.2" fill="currentColor"/>
+  <circle cx="44" cy="22" r="1.2" fill="currentColor"/>
+  <circle cx="52" cy="22" r="1.2" fill="currentColor"/>
+</svg>

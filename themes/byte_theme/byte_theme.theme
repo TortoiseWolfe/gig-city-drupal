@@ -1,0 +1,157 @@
+<?php
+
+/**
+ * @file
+ * Byte theme — preprocess hooks for example.org.
+ *
+ * Kept intentionally minimal. Add hooks here when a template needs
+ * data that Twig can't reach cleanly (e.g. absolute request URLs,
+ * which Drupal's `url()` Twig helper renders unpredictably inside
+ * `{% set %}` blocks).
+ */
+
+declare(strict_types=1);
+
+/**
+ * Implements hook_preprocess_views_view__events__page_month().
+ *
+ * Surfaces three subscribe URLs for the /events/ics feed so the
+ * calendar listing template can render a "Subscribe" disclosure
+ * exposing the three platform-specific routes to the SAME underlying
+ * subscription URL:
+ *   - webcal://  — for Apple Calendar / Outlook desktop (OS scheme handler)
+ *   - calendar.google.com helper — for Google Calendar users
+ *   - bare https:// — for anyone whose calendar app's "subscribe to URL"
+ *     feature just takes a URL (Outlook web, Thunderbird, Linux clients).
+ *
+ * All three reach the same /events/ics endpoint — they are three doors
+ * to the same room, not three separate features. The current bare
+ * webcal:// button is broken for visitors whose OS has no webcal
+ * handler registered (most Linux, Chromebook, Android browsers) —
+ * clicking opens a blank tab.
+ *
+ * Why preprocess and not Twig: Twig's url() helper translates
+ * `url('<front>', {absolute: true})` into a query-string param rather
+ * than an absolute-URL routing option, yielding broken hrefs like
+ * "?absolute=1/events/ics". Compute server-side here from the request
+ * so the URLs automatically reflect local / staging / production
+ * hostnames without per-environment config.
+ */
+function byte_theme_preprocess_views_view__events__page_month(array &$variables): void {
+  $request = \Drupal::request();
+  $host = $request->getHost();
+  // Empty host can happen in CLI/test contexts; degrade gracefully
+  // rather than rendering a broken "webcal:///events/ics".
+  if ($host !== '' && $host !== 'default') {
+    $scheme = $request->getScheme();
+    $https_url = $scheme . '://' . $host . '/events/ics';
+    $variables['ics_webcal_url'] = 'webcal://' . $host . '/events/ics';
+    $variables['ics_https_url'] = $https_url;
+    $variables['ics_google_url'] = 'https://calendar.google.com/calendar/r?cid=' . rawurlencode($https_url);
+  }
+  else {
+    $variables['ics_webcal_url'] = '';
+    $variables['ics_https_url'] = '';
+    $variables['ics_google_url'] = '';
+  }
+}
+
+/**
+ * Implements hook_preprocess_node().
+ *
+ * Per-event subscribe URLs for the event detail page's "Add to your
+ * calendar" disclosure. Three doors to a single event:
+ *   - webcal://  — Apple Calendar / Outlook desktop (OS scheme handler
+ *     fetches the per-event ICS file and adds it once)
+ *   - Google Calendar "create event" deep link — built from the event's
+ *     own fields (title, dates, location, description) using the
+ *     `action=TEMPLATE` query format. Google's `cid=<url>` format is
+ *     for SUBSCRIBING to a recurring feed — not adding a single event.
+ *     Using cid= for a single event would prompt the user to subscribe
+ *     to a one-event calendar, which is the wrong UX. action=TEMPLATE
+ *     opens the New Event modal pre-filled with our data.
+ *   - bare https:// ICS URL — for paste into any calendar app's
+ *     "Add by URL" feature.
+ */
+function byte_theme_preprocess_node(array &$variables): void {
+  /** @var \Drupal\node\NodeInterface|null $node */
+  $node = $variables['node'] ?? NULL;
+  if ($node === NULL || $node->bundle() !== 'event' || $variables['view_mode'] !== 'full') {
+    return;
+  }
+  $request = \Drupal::request();
+  $host = $request->getHost();
+  if ($host === '' || $host === 'default') {
+    $variables['event_webcal_url'] = '';
+    $variables['event_https_url'] = '';
+    $variables['event_google_url'] = '';
+    return;
+  }
+  $scheme = $request->getScheme();
+  $https_url = $scheme . '://' . $host . '/events/' . $node->id() . '/ics';
+  $variables['event_webcal_url'] = 'webcal://' . $host . '/events/' . $node->id() . '/ics';
+  $variables['event_https_url'] = $https_url;
+
+  // Build the Google Calendar "create event" deep link from the event's
+  // fields. Format:
+  //   https://calendar.google.com/calendar/render
+  //     ?action=TEMPLATE
+  //     &text=<title>
+  //     &dates=<startUTC>/<endUTC>          (Ymd\THis\Z format)
+  //     &details=<description>              (plain text, HTML-stripped)
+  //     &location=<location>
+  $title = (string) ($node->label() ?? '');
+  $location = '';
+  if ($node->hasField('field_place') && !$node->get('field_place')->isEmpty()) {
+    $location = (string) ($node->get('field_place')->value ?? '');
+  }
+  $description = '';
+  if ($node->hasField('body') && !$node->get('body')->isEmpty()) {
+    // Strip HTML, collapse whitespace, cap length so the URL stays
+    // under Google's ~2KB limit even if the body is verbose.
+    $raw = (string) ($node->get('body')->value ?? '');
+    $description = trim((string) preg_replace('/\s+/', ' ', strip_tags($raw)));
+    if (mb_strlen($description) > 800) {
+      $description = mb_substr($description, 0, 800) . '…';
+    }
+  }
+  // Append the canonical event detail URL to the description so the
+  // Google Calendar event includes a backlink to our site.
+  $canonical_url = $scheme . '://' . $host . '/calendar/' . $node->id();
+  $description = trim($description . "\n\n" . $canonical_url);
+
+  $start_ts = 0;
+  $end_ts = 0;
+  if ($node->hasField('field_when') && !$node->get('field_when')->isEmpty()) {
+    $when = $node->get('field_when')->first()?->getValue() ?? [];
+    $start_ts = (int) ($when['value'] ?? 0);
+    $end_ts = (int) ($when['end_value'] ?? $start_ts);
+  }
+
+  if ($start_ts > 0 && $title !== '') {
+    // If end is missing or before start, default to start+1hr so the
+    // event has a sane duration in Google Calendar's pre-fill.
+    if ($end_ts <= $start_ts) {
+      $end_ts = $start_ts + 3600;
+    }
+    $dates = gmdate('Ymd\THis\Z', $start_ts) . '/' . gmdate('Ymd\THis\Z', $end_ts);
+    $params = [
+      'action' => 'TEMPLATE',
+      'text' => $title,
+      'dates' => $dates,
+      'details' => $description,
+      'location' => $location,
+    ];
+    // PHP_QUERY_RFC3986 encodes spaces as %20 (not +) for safest
+    // cross-client URL parsing.
+    $variables['event_google_url'] = 'https://calendar.google.com/calendar/render?'
+      . http_build_query($params, '', '&', PHP_QUERY_RFC3986);
+  }
+  else {
+    // Required field missing (title or start date) — empty out the
+    // Google URL rather than render a broken deep link. The Twig
+    // template will conditional-render via {% if event_google_url %}
+    // so the Google Calendar option just doesn't appear.
+    $variables['event_google_url'] = '';
+  }
+}

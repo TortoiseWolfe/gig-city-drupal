@@ -1,0 +1,46 @@
+{#
+/**
+ * @file
+ * cd-stat-billboard — editorial Gig City number callout (recipe 03).
+ * Visual reference: docs/mockups/gigcity/index.html (.billboard).
+ */
+#}
+<section class="cd-billboard">
+  <div class="cd-billboard__bg" aria-hidden="true">
+    <svg viewBox="0 0 1280 480" preserveAspectRatio="xMidYMid slice"
+         xmlns="http://www.w3.org/2000/svg">
+      <pattern id="cd-bb-grid" width="48" height="48"
+               patternUnits="userSpaceOnUse">
+        <path d="M48 0 H0 V48" fill="none" stroke="#0A4D8C"
+              stroke-width="0.5"/>
+      </pattern>
+      <rect width="1280" height="480" fill="url(#cd-bb-grid)"/>
+    </svg>
+  </div>
+
+  <div class="cd-billboard__grid">
+    <div class="cd-billboard__numwrap">
+      <h2 class="cd-billboard__num">{{ num|cd_inline_html }}{% if num_unit %}<sup>{{ num_unit }}</sup>{% endif %}</h2>
+    </div>
+    <div class="cd-billboard__body">
+      <div class="cd-billboard__meta">{{ meta }}</div>
+      <p class="cd-billboard__claim">{{ claim|cd_inline_html }}</p>
+      <p class="cd-billboard__copy">{{ body }}</p>
+
+      <div class="cd-billboard__stats">
+        <div class="cd-billboard__stat">
+          <span class="cd-billboard__statnum">{{ stat1_num }}{% if stat1_unit %}<sup class="cd-billboard__statunit">{{ stat1_unit }}</sup>{% endif %}</span>
+          <span class="cd-billboard__statlabel">{{ stat1_label|cd_inline_html }}</span>
+        </div>
+        <div class="cd-billboard__stat">
+          <span class="cd-billboard__statnum">{{ stat2_num }}{% if stat2_unit %}<sup class="cd-billboard__statunit">{{ stat2_unit }}</sup>{% endif %}</span>
+          <span class="cd-billboard__statlabel">{{ stat2_label|cd_inline_html }}</span>
+        </div>
+        <div class="cd-billboard__stat">
+          <span class="cd-billboard__statnum">{{ stat3_num }}{% if stat3_unit %}<sup class="cd-billboard__statunit">{{ stat3_unit }}</sup>{% endif %}</span>
+          <span class="cd-billboard__statlabel">{{ stat3_label|cd_inline_html }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

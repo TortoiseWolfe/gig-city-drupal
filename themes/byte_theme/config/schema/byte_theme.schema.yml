@@ -1,0 +1,11 @@
+byte_theme.settings:
+  type: theme_settings
+  label: "Byte theme settings"
+  mapping:
+    default_share_image:
+      type: sequence
+      label: "Default social share image"
+      requiredKey: false
+      sequence:
+        type: integer
+        label: "File ID"

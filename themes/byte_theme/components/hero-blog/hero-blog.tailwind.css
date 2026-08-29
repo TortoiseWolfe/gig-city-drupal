@@ -1,0 +1,83 @@
+@layer components {
+  .hero-blog {
+    @apply text-foreground;
+
+    .heading.heading--size-default {
+      --text-8xl: 3.5rem;
+      --text-6xl: 3rem;
+      --text-5xl: 2.5rem;
+    }
+
+    img {
+      @apply overflow-hidden rounded-md;
+    }
+  }
+
+  .hero-blog--author > a {
+    @apply text-foreground;
+  }
+
+}
+
+/* Hero figure cap — placed OUTSIDE @layer components so we can beat the
+   unlayered Drupal core `.image { height: auto }` rule in
+   /sites/default/files/css/...delta=1.css. Layered styles lose to
+   unlayered styles regardless of specificity, so this section is
+   intentionally unlayered. Probe-measured: at desktop 1280px the
+   image was rendering 590-680px tall before the original fix, which
+   pushed body content below the fold.
+
+   STATE THE RATIO, DO NOT CAP THE HEIGHT. This block used to say
+   `aspect-ratio: 16/9` AND `max-height: 360px` AND `width: 100%`, and those
+   three do not compose: above roughly 640px of container width the height
+   clamp wins and the declared ratio is silently overridden. The old comment
+   claimed "it caps at 360px (a 16:9 box)", which was never true on a desktop
+   viewport — measured 2026-08-07 at 1280px, the figure rendered 1019x360,
+   a ratio of 2.83.
+
+   That matters because the img below is `object-fit: cover`, so the source is
+   scaled up to fill whatever ratio this box ends up with and the overflow is
+   cropped. The client's featured image (1225x595, ratio 2.059) was being
+   zoomed 1.375x and losing ~27% off the top and bottom, which on a logo cuts
+   the wordmark. He reported it as "stretched out & zoomed in", and he was
+   right.
+
+   So the ratio is now explicit and the clamp is gone. 2.83 keeps the previous
+   rendered shape and the ~360px height that stops the hero pushing body copy
+   below the fold, but it is stable at every width instead of drifting wider
+   as the viewport grows. Change this number to reshape the hero; do not
+   reintroduce max-height.
+
+   NEVER GO BACK TO `object-fit: cover` HERE (#310). Fixing the ratio above made
+   the CSS honest but deliberately preserved the shape, so the client's image
+   still cropped and still upscaled, and he asked for it directly on 2026-08-11:
+
+     "not blow up the image beyond the page boundaries, to zoom it to height
+      rather than width... or just display it original size"
+
+   `scale-down` is exactly that request, both halves of it, in one keyword: it
+   resolves to the smaller of `none` and `contain`, so an image larger than the
+   box is fitted without cropping and an image smaller than the box is left at
+   its natural size instead of being enlarged. His logo is 245x119 and the box
+   is roughly 1019x360, so under `cover` it was blown up more than 4x, which is
+   the softness he was reporting. Under `scale-down` it renders at 245x119.
+
+   The visible consequence is intentional: a small source image now looks small
+   and sharp rather than large and blurry, with the figure background showing
+   around it. That is the honest rendering, and the real fix for a small image
+   is to upload a larger one. Because the letterbox is now visible, the figure
+   gets an explicit `bg-muted` rather than sitting transparent, which matters on
+   a dark-only theme where a transparent PNG would otherwise appear to float. */
+.hero-blog__figure {
+  aspect-ratio: 2.83 / 1;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 0.375rem;
+  background-color: var(--color-muted);
+}
+.hero-blog__figure img,
+.hero-blog__figure picture {
+  height: 100%;
+  width: 100%;
+  object-fit: scale-down;
+}

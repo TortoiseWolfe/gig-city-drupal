@@ -1,0 +1,22 @@
+<!--
+  Open Source — unlocked padlock with fiber-light strand passing through.
+  Per design doc §6 ("Open Source: Unlocked padlock with fiber lines —
+  not a generic globe"). For sponsor / "what is open source" / member
+  benefits surfaces.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none"
+     stroke="currentColor" stroke-width="1.6"
+     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <!-- Padlock body -->
+  <rect x="14" y="28" width="28" height="22" rx="2"/>
+  <!-- Shackle — open (right side disconnected, swung up) -->
+  <path d="M20 28 L20 18 A 8 8 0 0 1 36 18 L36 22"/>
+  <!-- Keyhole -->
+  <circle cx="28" cy="38" r="2" fill="currentColor" stroke="none"/>
+  <line x1="28" y1="40" x2="28" y2="44" stroke-width="2"/>
+  <!-- Fiber strand passing through (signal-green, ends in glow nodes) -->
+  <path d="M2 40 Q12 36 20 40 Q26 42 32 40 L42 38 Q52 36 62 40"
+        stroke="#7AB648" stroke-width="1.4" opacity="0.85"/>
+  <circle cx="2" cy="40" r="2" fill="#7AB648" stroke="none"/>
+  <circle cx="62" cy="40" r="2" fill="#7AB648" stroke="none"/>
+</svg>

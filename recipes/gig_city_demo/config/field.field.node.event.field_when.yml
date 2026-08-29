@@ -1,0 +1,58 @@
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_when
+    - node.type.event
+  module:
+    - smart_date
+    - smart_date_recur
+id: node.event.field_when
+field_name: field_when
+entity_type: node
+bundle: event
+label: 'When'
+description: 'Event start, end, and optional recurrence rule.'
+required: true
+translatable: false
+# Populate default_value so SmartDateWidgetBase::formElement() (line 140) can read
+# the duration config from getDefaultValueLiteral()[0] on /node/add/event (#216).
+# An empty default_value made the widget dump a wall of "Undefined array key" +
+# explode(null) warnings AND render an EMPTY Duration select (the client).
+# default_date_type: '' means processDefaultValue() returns early and NO date is
+# pre-filled on new events — only the duration config is consumed. This is exactly
+# the shape smart_date itself writes when you save the field-settings form.
+default_value:
+  -
+    default_date_type: ''
+    default_date: ''
+    default_duration: '60'
+    default_duration_increments: "30\n60|1 hour\n90\n120|2 hours\ncustom"
+    min: ''
+    max: ''
+default_value_callback: ''
+settings:
+  default_duration: 60
+  default_duration_increments: "15\r\n30\r\n60\r\n90\r\n120\r\ncustom"
+  allday_label: 'All day'
+# Enable the smart_date_recur Repeat/RRULE control so an editor can author a
+# recurring event by hand on /node/add/event (#115). Imported recurrences
+# arrive via the feed path (#95).
+#
+# month_limit: 3 (NOT the contrib default 12) — #120. smart_date_recur_cron
+# extends every unlimited recurring rule out to this month_limit; fullcalendar_view
+# then serialises EVERY stored occurrence delta of every entity in the result set
+# into the page's drupalSettings JSON (a View date filter can't bound it — the
+# module reads all of each entity's field_when deltas via getValue(), ignoring the
+# filter). At month_limit=12 the weekly series each carry ~53 deltas → ~178 future
+# deltas → /calendar exhausted the 1024M FPM limit and 500'd on staging. Capping at
+# 3 months keeps the per-series delta count at ~13-14 and aligns with the importer's
+# own HORIZON_MONTHS=3 bound (cd_smart_date_import) + the 12h re-import cadence that
+# rolls the window forward continuously. Trade-off: hand-authored recurring events
+# surface 3 months of occurrences at a time (the calendar is month-by-month, so this
+# is largely cosmetic). See #120 for the full diagnosis + rejected alternatives.
+third_party_settings:
+  smart_date_recur:
+    allow_recurring: true
+    month_limit: 3
+field_type: smartdate

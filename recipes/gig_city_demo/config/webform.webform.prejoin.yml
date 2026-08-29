@@ -1,0 +1,159 @@
+langcode: en
+status: open
+dependencies:
+  enforced:
+    module:
+      - webform
+open: null
+close: null
+weight: 0
+uid: 0
+template: false
+archive: false
+id: prejoin
+title: 'Pre-join'
+description: "<p>Lightweight pre-join — leave us your email and we'll be in touch when the co-op opens for membership.</p>"
+categories: {  }
+elements: |
+  email:
+    '#type': email
+    '#title': 'Your email'
+    '#title_display': invisible
+    '#required': true
+    '#prepopulate': true
+    '#placeholder': 'you@yourdomain.com'
+    '#attributes':
+      autocomplete: email
+      class:
+        - cd-pjf__input
+  fineprint:
+    '#type': webform_markup
+    '#markup': "<p class=\"cd-pjf__fineprint\">No commitment. No spam. We'll only reach out when the co-op opens.</p>"
+  actions:
+    '#type': webform_actions
+    '#title': 'Submit button(s)'
+    '#submit__label': 'Pre-join →'
+    '#submit__attributes':
+      class:
+        - cd-pjf__btn
+css: ''
+javascript: ''
+settings:
+  page: true
+  page_submit_path: /prejoin
+  page_confirm_path: /prejoin/thanks
+  form_title: both
+  form_close_message: ''
+  confirmation_type: inline
+  confirmation_title: 'Thanks!'
+  confirmation_message: "<p>We'll be in touch when the co-op opens. Watch your inbox.</p>"
+  confirmation_back: true
+  confirmation_back_label: 'Back to home'
+access:
+  create:
+    roles:
+      - anonymous
+      - authenticated
+    users: {  }
+    permissions: {  }
+  view_any:
+    roles:
+      - administrator
+    users: {  }
+    permissions: {  }
+  update_any:
+    roles:
+      - administrator
+    users: {  }
+    permissions: {  }
+  delete_any:
+    roles:
+      - administrator
+    users: {  }
+    permissions: {  }
+  purge_any:
+    roles:
+      - administrator
+    users: {  }
+    permissions: {  }
+  view_own:
+    roles: {  }
+    users: {  }
+    permissions: {  }
+  update_own:
+    roles: {  }
+    users: {  }
+    permissions: {  }
+  delete_own:
+    roles: {  }
+    users: {  }
+    permissions: {  }
+  administer:
+    roles: {  }
+    users: {  }
+    permissions: {  }
+  test:
+    roles: {  }
+    users: {  }
+    permissions: {  }
+  configuration:
+    roles: {  }
+    users: {  }
+    permissions: {  }
+handlers:
+  email_default:
+    id: email
+    handler_id: email_default
+    label: 'Email Membership'
+    notes: ''
+    status: true
+    conditions: {  }
+    weight: 0
+    settings:
+      states:
+        - completed
+      # Per the client's May 4 email: pre-join submissions go to
+      # membership@example.org alongside membership ones.
+      # See webform.webform.membership.yml for the same routing
+      # rationale (hardcoded here, SITE_MAIL stays as system mail
+      # identity).
+      to_mail: 'membership@example.org'
+      to_options: {  }
+      bcc_mail: ''
+      bcc_options: {  }
+      cc_mail: ''
+      cc_options: {  }
+      from_mail: _default
+      from_options: {  }
+      from_name: _default
+      reply_to: ''
+      return_path: ''
+      sender_mail: ''
+      sender_name: ''
+      # No submitted values in body or subject. The old subject put the
+      # submitter's EMAIL ADDRESS in the subject line, where it travels through
+      # mail logs, spam filters and inbox previews. See the same change on
+      # webform.webform.membership.yml and docs/DATA-HANDLING.md. (#327)
+      subject: 'example.org: new pre-join'
+      body: |-
+        A new pre-join was submitted.
+
+        Submission #[webform_submission:serial]
+        [webform_submission:url]
+
+        This notification contains no submitted details by design.
+      excluded_elements: {  }
+      ignore_access: false
+      exclude_empty: true
+      exclude_empty_checkbox: false
+      exclude_attachments: false
+      # Plain text: the body is a few lines and a URL, and with html:true the
+      # newlines collapse into one run-on line. Nothing here needs markup.
+      html: false
+      attachments: false
+      twig: false
+      theme_name: ''
+      langcode: ''
+      parameters: {  }
+      debug: false
+variants: {  }

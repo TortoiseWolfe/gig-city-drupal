@@ -1,0 +1,92 @@
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.field.node.event.body
+    - field.field.node.event.feeds_item
+    - field.field.node.event.field_component_tree
+    - field.field.node.event.field_external_url
+    - field.field.node.event.field_import_uid
+    - field.field.node.event.field_place
+    - field.field.node.event.field_seo_analysis
+    - field.field.node.event.field_seo_description
+    - field.field.node.event.field_seo_image
+    - field.field.node.event.field_seo_title
+    - field.field.node.event.field_source
+    - field.field.node.event.field_when
+    - node.type.event
+  module:
+    - link
+    - smart_date
+    - text
+    - user
+id: node.event.default
+targetEntityType: node
+bundle: event
+mode: default
+content:
+  body:
+    type: text_default
+    label: hidden
+    settings: {  }
+    third_party_settings: {  }
+    weight: 3
+    region: content
+  field_external_url:
+    type: link
+    label: visually_hidden
+    settings:
+      trim_length: 80
+      url_only: false
+      url_plain: false
+      rel: 'noopener'
+      target: _blank
+    third_party_settings: {  }
+    weight: 4
+    region: content
+  field_place:
+    type: string
+    label: inline
+    settings:
+      link_to_entity: false
+    third_party_settings: {  }
+    weight: 2
+    region: content
+  field_source:
+    type: entity_reference_label
+    label: inline
+    settings:
+      link: false
+    third_party_settings: {  }
+    weight: 1
+    region: content
+  field_when:
+    type: smartdate_default
+    label: hidden
+    settings:
+      timezone_override: ''
+      format: default
+      force_chronological: 0
+      add_classes: 0
+      time_wrapper: 1
+      localize: 0
+      parts:
+        - start
+        - end
+    third_party_settings: {  }
+    weight: 0
+    region: content
+  links:
+    settings: {  }
+    third_party_settings: {  }
+    weight: 100
+    region: content
+hidden:
+  feeds_item: true
+  field_component_tree: true
+  field_import_uid: true
+  field_seo_analysis: true
+  field_seo_description: true
+  field_seo_image: true
+  field_seo_title: true
+  search_api_excerpt: true

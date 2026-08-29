@@ -1,0 +1,142 @@
+{#
+/**
+ * @file
+ * Theme override for the basic structure of a single Drupal page.
+ *
+ * Variables:
+ * - logged_in: A flag indicating if user is logged in.
+ * - root_path: The root path of the current page (e.g., node, admin, user).
+ * - node_type: The content type for the current node, if the page is a node.
+ * - head_title: List of text elements that make up the head_title variable.
+ *   May contain one or more of the following:
+ *   - title: The title of the page.
+ *   - name: The name of the site.
+ *   - slogan: The slogan of the site.
+ * - page_top: Initial rendered markup. This should be printed before 'page'.
+ * - page: The rendered page markup.
+ * - page_bottom: Closing rendered markup. This variable should be printed after
+ *   'page'.
+ * - db_offline: A flag indicating if the database is offline.
+ * - placeholder_token: The token for generating head, css, js and js-bottom
+ *   placeholders.
+ *
+ * @see template_preprocess_html()
+ */
+#}
+{% set body_classes = [
+  logged_in ? 'user-logged-in',
+  not root_path ? 'path-frontpage' : 'path-' ~ (root_path|clean_class),
+  node_type ? 'page-node-type-' ~ (node_type|clean_class),
+  db_offline ? 'db-offline'
+] %}
+
+<!DOCTYPE html>
+<html {{ html_attributes }}>
+  <head>
+    <head-placeholder token="{{ placeholder_token }}">
+    <title>
+      {{ head_title|safe_join(' | ') }}
+    </title>
+    {# Per-node OG/Twitter values (per #26). When the current route is a
+       node detail view (blog post, page), `byte_theme_preprocess_html` in
+       byte_theme.theme exposes cd_meta_* variables drawn from the node.
+       When the route is a Canvas page or anything else, these stay null
+       and we fall back to the sitewide static defaults. The fallback
+       values exist because Drupal metatag tokens don't resolve against
+       Canvas pages — see CLAUDE.md "OG/Twitter/JSON-LD/Plausible all
+       hardcoded in html.html.twig". #}
+    {% set _meta_title = cd_meta_title|default(head_title|safe_join(' | ')) %}
+    {% set _meta_description = cd_meta_description|default("example.org Cooperative: the world's first digital utility. A member-owned co-op deploying open-source software as community infrastructure — programs, workshops, and member services for the Gig City area.") %}
+    {% set _meta_image_hardcoded %}{{ url('<front>') }}themes/contrib/byte_theme/img/og-image.png{% endset %}
+    {# Share-image precedence (#142): per-post featured image (cd_meta_image) →
+       admin-set sitewide default (cd_default_share_image, the managed_file in
+       Byte theme settings) → committed og-image.png fallback. The admin default
+       is additive: unset = falls through to og-image.png, no regression. #}
+    {% set _meta_image_default = cd_default_share_image|default(_meta_image_hardcoded|trim) %}
+    {% set _meta_image = cd_meta_image|default(_meta_image_default) %}
+    {% set _meta_image_alt = cd_meta_image_alt|default('example.org — Take control of your tech. Go open!') %}
+
+    {# Standard SEO description — used by search engines + non-OG-aware crawlers. #}
+    <meta name="description" content="{{ _meta_description }}" />
+
+    {# RSS feed autodiscovery (per #41). Feed display on the `blog` View at
+       `/blog/feed`. Sitewide presence is the industry norm so readers can
+       subscribe from any page; the URL is absolute so the feed reader
+       doesn't have to resolve it relative to the current path. #}
+    <link rel="alternate" type="application/rss+xml" title="example.org — Blog" href="{{ url('<front>') }}blog/feed" />
+
+    <meta property="og:title" content="{{ _meta_title }}" />
+    <meta property="og:description" content="{{ _meta_description }}" />
+    <meta property="og:type" content="{{ cd_meta_title is defined and cd_meta_title is not empty ? 'article' : 'website' }}" />
+    {# Front page must emit the canonical bare-domain URL (url('<front>')), not
+       url('<current>') which resolves to the /home route. `not root_path` is the
+       front-page test in scope here (same signal core uses for the
+       path-frontpage body class above); is_front is NOT available in
+       html.html.twig. Non-front pages keep their own current URL.
+       Ported from Eduity #133. #}
+    <meta property="og:url" content="{{ not root_path ? url('<front>') : url('<current>') }}" />
+    <meta property="og:site_name" content="example.org" />
+    <meta property="og:image" content="{{ _meta_image }}" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="{{ _meta_image_alt }}" />
+
+    {# fb:app_id — required for Facebook Messenger to render OG link previews
+       (Discord/Slack/Twitter/LinkedIn render fine without it). Register a
+       Facebook App at developers.facebook.com/apps/ and replace the placeholder.
+       Per CLAUDE.md "Facebook Messenger requires fb:app_id for link previews". #}
+    {# <meta property="fb:app_id" content="REPLACE_WITH_FB_APP_ID" /> #}
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="{{ _meta_title }}" />
+    <meta name="twitter:description" content="{{ _meta_description }}" />
+    <meta name="twitter:image" content="{{ _meta_image }}" />
+    <meta name="twitter:image:alt" content="{{ _meta_image_alt }}" />
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Organization",
+      "name": "example.org",
+      "legalName": "example.org (an Eduity, LLC initiative)",
+      "url": "{{ url('<front>') }}",
+      "logo": "{{ url('<front>') }}themes/contrib/byte_theme/img/og-image.png",
+      {# sameAs: the co-op's public social profiles (#63, the client). Keep in
+         sync with the cd-social-links footer strip — same four URLs. #}
+      "sameAs": [
+        "https://www.facebook.com/example.org",
+        "https://www.linkedin.com/company/gigcity-digital/",
+        "https://toot.example.org/",
+        "https://eduity.substack.com/"
+      ]
+    }
+    </script>
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      "name": "example.org",
+      "url": "{{ url('<front>') }}",
+      "potentialAction": {
+        "@type": "SearchAction",
+        "target": "{{ url('<front>') }}search?keys={search_term_string}",
+        "query-input": "required name=search_term_string"
+      }
+    }
+    </script>
+    <script defer data-domain="example.org" src="https://plausible.io/js/script.js"></script>
+    <css-placeholder token="{{ placeholder_token }}">
+    <js-placeholder token="{{ placeholder_token }}">
+    {% include '@byte_theme/includes/preload.twig' %}
+  </head>
+  <body {{ attributes.addClass(body_classes) }}>
+    {#
+      Keyboard navigation/accessibility link to main content section in
+      page.html.twig.
+    #}
+    <a href="#main-content" class="visually-hidden focusable skip-link">{{ 'Skip to main content'|t }}</a>
+    {{ page_top }}
+    {{ page }}
+    {{ page_bottom }}
+    <js-bottom-placeholder token="{{ placeholder_token }}">
+  </body>
+</html>

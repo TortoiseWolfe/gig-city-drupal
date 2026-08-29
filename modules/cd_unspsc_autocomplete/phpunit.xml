@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="https://schema.phpunit.de/12.5/phpunit.xsd"
+         bootstrap="tests/bootstrap.php"
+         colors="true">
+  <testsuites>
+    <testsuite name="cd_unspsc_autocomplete">
+      <directory>tests/src/Unit</directory>
+    </testsuite>
+  </testsuites>
+  <php>
+    <includePath>src</includePath>
+  </php>
+</phpunit>

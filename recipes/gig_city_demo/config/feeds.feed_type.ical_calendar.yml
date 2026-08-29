@@ -1,0 +1,109 @@
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.field.node.event.body
+    - field.field.node.event.field_import_uid
+    - field.field.node.event.field_place
+    - field.field.node.event.field_when
+    - node.type.event
+  module:
+    - feeds_ical
+    - node
+    - smart_date
+label: 'iCal Calendar'
+id: ical_calendar
+description: 'Subscribe to any public iCal (.ics) feed — Google Calendar, Meetup, Outlook, Eventbrite, etc.'
+help: 'Paste a calendar''s public .ics URL. Events sync automatically every 12 hours; open the feed and click "Import" to pull them immediately.'
+import_period: 43200
+import_period_per_feed: false
+fetcher: http
+fetcher_configuration:
+  auto_detect_feeds: false
+  use_pubsubhubbub: false
+  always_download: false
+  fallback_hub: ''
+  request_timeout: 30
+parser: feeds_ical_url
+parser_configuration:
+  filter_days_before: 0
+  # MUST be true (#95): with skip_recurrence false, ics-parser pre-expands a
+  # recurring VEVENT into one event-per-occurrence, all sharing the same UID —
+  # they collapse to one node (dedup on field_import_uid) and conflict with
+  # cd_smart_date_import's own expansion. With it true, the parser yields ONE
+  # event carrying the raw RRULE string, and cd_smart_date_import does the
+  # single authoritative expansion into per-occurrence field_when deltas.
+  skip_recurrence: true
+processor: 'entity:node'
+processor_configuration:
+  values:
+    type: event
+    status: 1
+  langcode: en
+  insert_new: 1
+  update_existing: 1
+  update_non_existent: _keep
+  # true (#200): re-map every item each import so recurrence rules get a fresh
+  # UNTIL horizon. With hash-checking on, feeds skips unchanged items, and a
+  # stable recurring VEVENT never changes, so the recurrence rule's baked UNTIL
+  # horizon would be a one-shot fuse (series silently vanish from /calendar
+  # ~3 months after the rule was last built) and deltas past the window would
+  # never be trimmed. This is the ONE generic feed type (#229) — the demo
+  # cherry_st_tavern/drupal_users_group types were collapsed into it.
+  skip_hash_check: true
+  skip_validation: false
+  skip_validation_types: {  }
+  authorize: false
+  revision: false
+  expire: -1
+  owner_feed_author: false
+  owner_id: 1
+custom_sources: {  }
+mappings:
+  -
+    target: title
+    map:
+      value: summary
+    settings:
+      language: null
+    unique: {  }
+  -
+    target: body
+    map:
+      value: description
+    settings:
+      format: content_format
+      language: null
+    unique: {  }
+  -
+    target: field_when
+    map:
+      value: dtstart
+      end_value: dtend
+      rrule: rrule
+    settings:
+      timezone: America/New_York
+      language: null
+    unique: {  }
+  -
+    target: field_place
+    map:
+      value: location
+    settings:
+      language: null
+    unique: {  }
+  -
+    target: field_import_uid
+    map:
+      value: uid
+    settings:
+      language: null
+    unique:
+      value: 1
+  -
+    target: field_external_url
+    map:
+      uri: url
+    settings:
+      language: null
+    unique: {  }

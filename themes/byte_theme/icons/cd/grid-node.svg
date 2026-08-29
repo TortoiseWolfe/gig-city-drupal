@@ -1,0 +1,35 @@
+<!--
+  Calendar / events — grid pattern with one highlighted node.
+  Per design doc §6: "Calendar/Events: Grid pattern with highlighted
+  node — not a generic calendar."
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none"
+     stroke="currentColor" stroke-width="1.6"
+     stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
+  <!-- Grid frame -->
+  <rect x="6" y="10" width="52" height="48" rx="2" stroke-width="1.8"/>
+  <!-- Header bar (calendar month strip) -->
+  <line x1="6" y1="20" x2="58" y2="20" stroke-width="1.5"/>
+  <!-- Vertical column dividers -->
+  <line x1="19" y1="20" x2="19" y2="58" opacity="0.5"/>
+  <line x1="32" y1="20" x2="32" y2="58" opacity="0.5"/>
+  <line x1="45" y1="20" x2="45" y2="58" opacity="0.5"/>
+  <!-- Horizontal row dividers -->
+  <line x1="6" y1="32" x2="58" y2="32" opacity="0.5"/>
+  <line x1="6" y1="44" x2="58" y2="44" opacity="0.5"/>
+  <!-- Hanger ticks at top -->
+  <line x1="18" y1="6" x2="18" y2="14"/>
+  <line x1="46" y1="6" x2="46" y2="14"/>
+  <!-- Cell dots (faint) -->
+  <circle cx="12.5" cy="26" r="0.8" fill="currentColor" stroke="none" opacity="0.5"/>
+  <circle cx="25.5" cy="26" r="0.8" fill="currentColor" stroke="none" opacity="0.5"/>
+  <circle cx="51.5" cy="26" r="0.8" fill="currentColor" stroke="none" opacity="0.5"/>
+  <circle cx="12.5" cy="38" r="0.8" fill="currentColor" stroke="none" opacity="0.5"/>
+  <circle cx="51.5" cy="38" r="0.8" fill="currentColor" stroke="none" opacity="0.5"/>
+  <circle cx="12.5" cy="50" r="0.8" fill="currentColor" stroke="none" opacity="0.5"/>
+  <circle cx="25.5" cy="50" r="0.8" fill="currentColor" stroke="none" opacity="0.5"/>
+  <circle cx="38.5" cy="50" r="0.8" fill="currentColor" stroke="none" opacity="0.5"/>
+  <!-- Highlighted upcoming-event node -->
+  <rect x="33" y="33" width="11" height="10" rx="1" fill="#7AB648" stroke="none" opacity="0.18"/>
+  <circle cx="38.5" cy="38" r="3" fill="#B87333" stroke="none"/>
+</svg>

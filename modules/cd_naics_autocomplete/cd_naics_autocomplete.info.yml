@@ -1,0 +1,5 @@
+name: 'CD NAICS Autocomplete'
+type: module
+description: 'Autocomplete endpoint for 2017 NAICS industry codes, wired to the tech-strategy webform sector fields (#106).'
+package: Custom
+core_version_requirement: ^11

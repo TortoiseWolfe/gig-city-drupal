@@ -1,0 +1,70 @@
+/* Copy-to-clipboard button on code blocks (js/code-copy.js adds the button and
+ * the .cd-codeblock class to each <pre>). The <pre> is made position:relative so
+ * the button can anchor to its top-right; the button stays subtle until the
+ * block is hovered/focused, then becomes fully visible. */
+
+.cd-codeblock {
+  position: relative;
+}
+
+.cd-codeblock__copy {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: 1px solid color-mix(in oklch, currentColor 20%, transparent);
+  border-radius: 0.375rem;
+  background: color-mix(in oklch, canvas 75%, transparent);
+  color: inherit;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 150ms ease, background-color 150ms ease, color 150ms ease;
+}
+
+/* Reveal on hover/focus of the block, and keep it visible while focused so
+ * keyboard users can reach it. On touch (no hover) it stays visible. */
+.cd-codeblock:hover .cd-codeblock__copy,
+.cd-codeblock:focus-within .cd-codeblock__copy,
+.cd-codeblock__copy:focus-visible {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .cd-codeblock__copy {
+    opacity: 1;
+  }
+}
+
+.cd-codeblock__copy:hover {
+  background: color-mix(in oklch, canvas 90%, transparent);
+  border-color: color-mix(in oklch, currentColor 40%, transparent);
+}
+
+.cd-codeblock__copy:focus-visible {
+  outline: 2px solid var(--primary, currentColor);
+  outline-offset: 2px;
+}
+
+/* Confirmation state — green check. */
+.cd-codeblock__copy.is-copied {
+  color: var(--cd-signal-green, #7ab648);
+  border-color: color-mix(in oklch, var(--cd-signal-green, #7ab648) 60%, transparent);
+  opacity: 1;
+}
+
+.cd-codeblock__copy svg {
+  display: block;
+  pointer-events: none;
+}
+
+/* Respect reduced-motion: drop the fade transition. */
+@media (prefers-reduced-motion: reduce) {
+  .cd-codeblock__copy {
+    transition: none;
+  }
+}

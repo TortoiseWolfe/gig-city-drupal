@@ -1,0 +1,98 @@
+$schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
+name: Image
+group: Base
+props:
+  type: object
+  properties:
+    media:
+      $ref: json-schema-definitions://canvas.module/image
+      title: Image
+      type: object
+      examples:
+        - src: "assets/pexels-felix-mittermeier-1209650.jpg"
+          alt: "Photo by Felix Mittermeier: https://www.pexels.com/photo/atmospheric-evening-bavaria-beautiful-clouds-1209650/"
+          width: 1920
+          height: 1014
+    size:
+      title: Aspect ratio
+      type: string
+      enum:
+        - natural
+        - "2:1"
+        - 16:9
+        - 3:2
+        - 4:3
+        - 1:1
+      meta:enum:
+        natural: Natural (match image)
+        2:1: "2×1"
+        16:9: "16×9"
+        3:2: "3×2"
+        4:3: "4×3"
+        1:1: Square
+      default: "4:3"
+      examples:
+        - "4:3"
+    image_fit:
+      type: string
+      title: Image fit
+      enum:
+        - cover
+        - contain
+      meta:enum:
+        cover: Fill (crop to frame)
+        contain: Fit (show whole image)
+      default: cover
+      examples:
+        - cover
+    image_width:
+      type: string
+      title: Width
+      description: "How wide the image is within its column. Use a smaller width for logos/icons so they don't stretch to full width. Defaults to Full."
+      enum:
+        - full
+        - three-quarter
+        - half
+        - quarter
+      meta:enum:
+        full: Full width
+        three-quarter: "75%"
+        half: "50%"
+        quarter: "25%"
+      default: full
+      examples:
+        - full
+    image_align:
+      type: string
+      title: Alignment
+      description: "Horizontal position when the image is narrower than full width."
+      enum:
+        - left
+        - center
+        - right
+      meta:enum:
+        left: Left
+        center: Center
+        right: Right
+      default: left
+      examples:
+        - left
+    radius:
+      type: string
+      title: Corner radius
+      enum:
+        - small
+        - large
+        - extra-large
+      meta:enum:
+        small: Small
+        large: Large
+        extra-large: Extra large
+      examples:
+        - "small"
+    caption:
+      title: Caption
+      type: string
+    url:
+      type: string
+      title: Link

@@ -1,0 +1,131 @@
+"$schema": "https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json"
+name: CD Feature Grid (3-card cascade)
+group: example.org
+status: stable
+description: |
+  Three-card asymmetric cascade — data flowing down the bridge.
+  Card 1 at top, Card 2 dropped 48px, Card 3 dropped 96px.
+  Each card has an icon (one of 8 from themes/byte_theme/icons/cd/),
+  drafting-style ID at top-left, copper node-dot at top-right,
+  Fraunces title, body, and link.
+props:
+  type: object
+  required:
+    - section_label
+    - section_heading
+    - section_intro
+  properties:
+    section_label:
+      type: string
+      title: Section eyebrow label
+      default: "Section 02 — What we do"
+      examples:
+        - "Section 02 — What we do"
+    section_heading:
+      type: string
+      title: Section heading (HTML allowed; <em> for italic emphasis)
+      default: "Three ways the co-op moves your work <em>forward.</em>"
+      examples:
+        - "Three ways the co-op moves your work <em>forward.</em>"
+    section_intro:
+      type: string
+      title: Section intro paragraph
+      default: "From monthly hack sessions to fully-managed member sites — built on the open web, owned by our members."
+      examples:
+        - "From monthly hack sessions to fully-managed member sites — built on the open web, owned by our members."
+
+    # Card 1
+    c1_id:
+      type: string
+      title: Card 1 — drafting ID (top-left)
+      default: "01 · Programs"
+      examples: ["01 · Programs"]
+    c1_icon:
+      type: string
+      title: Card 1 — icon name (file under icons/cd/, no extension)
+      default: "walnut-street-truss"
+      examples: ["walnut-street-truss"]
+    c1_title:
+      type: string
+      title: Card 1 — title
+      default: "Programs"
+      examples: ["Programs"]
+    c1_body:
+      type: string
+      title: Card 1 — body
+      default: "Long-form initiatives — Facilitator Bank, Venturing Study Group, Let's Learn Linux. Where deep work happens, on a schedule that compounds."
+      examples: ["Long-form initiatives — Facilitator Bank, Venturing Study Group, Let's Learn Linux. Where deep work happens, on a schedule that compounds."]
+    c1_link_label:
+      type: string
+      title: Card 1 — link label
+      default: "See programs"
+      examples: ["See programs"]
+    c1_link_href:
+      type: string
+      title: Card 1 — link URL
+      default: "/programs/facilitator-bank"
+      examples: ["/programs/facilitator-bank"]
+
+    # Card 2
+    c2_id:
+      type: string
+      title: Card 2 — drafting ID
+      default: "02 · Workshops"
+      examples: ["02 · Workshops"]
+    c2_icon:
+      type: string
+      title: Card 2 — icon name
+      default: "drupal-drop"
+      examples: ["drupal-drop"]
+    c2_title:
+      type: string
+      title: Card 2 — title
+      default: "Workshops"
+      examples: ["Workshops"]
+    c2_body:
+      type: string
+      title: Card 2 — body
+      default: "Hands-on instruction in Drupal, Nextcloud, Linux, and the open web. Learn to build with open-source tools — by building your own member site."
+      examples: ["Hands-on instruction in Drupal, Nextcloud, Linux, and the open web. Learn to build with open-source tools — by building your own member site."]
+    c2_link_label:
+      type: string
+      title: Card 2 — link label
+      default: "Browse curriculum"
+      examples: ["Browse curriculum"]
+    c2_link_href:
+      type: string
+      title: Card 2 — link URL
+      default: "/workshops/basic-drupal"
+      examples: ["/workshops/basic-drupal"]
+
+    # Card 3
+    c3_id:
+      type: string
+      title: Card 3 — drafting ID
+      default: "03 · Hack Sessions"
+      examples: ["03 · Hack Sessions"]
+    c3_icon:
+      type: string
+      title: Card 3 — icon name
+      default: "moccasin-bend"
+      examples: ["moccasin-bend"]
+    c3_title:
+      type: string
+      title: Card 3 — title
+      default: "Hack Sessions"
+      examples: ["Hack Sessions"]
+    c3_body:
+      type: string
+      title: Card 3 — body
+      default: "Monthly open-source build nights. Bring your laptop, your project, your question. Walk out with a working answer and a few new neighbors."
+      examples: ["Monthly open-source build nights. Bring your laptop, your project, your question. Walk out with a working answer and a few new neighbors."]
+    c3_link_label:
+      type: string
+      title: Card 3 — link label
+      default: "See upcoming"
+      examples: ["See upcoming"]
+    c3_link_href:
+      type: string
+      title: Card 3 — link URL
+      default: "/hack-sessions"
+      examples: ["/hack-sessions"]

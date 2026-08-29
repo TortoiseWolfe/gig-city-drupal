@@ -1,0 +1,85 @@
+Hoist the per-row field render out of fullcalendar_view's per-delta loop (#200).
+
+Upstream bug (fullcalendar_view 5.2.5): FullcalendarViewPreprocess builds the
+calendar drupalSettings JSON by calling advancedRender() for every result field
+on every stored delta of every row entity — O(rows x deltas x fields). For a
+multi-value (recurring) date field this re-renders every field once per
+occurrence, even though the inner loop OVERWRITES $des[$idkey] on each field so
+only the LAST renderable field's value ever survives. On a calendar of weekly
+recurring events (~53 deltas/node) this reached ~16,556 advancedRender calls
+(~412s CPU) and PHP-FPM killed /calendar at max_execution_time on every request.
+
+Fix: render only the last renderable field (the one whose value survives the
+overwrite). When its row_index does not vary with the delta index (it is not the
+start field), render it once and reuse across deltas — O(rows x fields).
+
+Correctness guard: advancedRender() is not pure — it writes $handler->last_render,
+which sibling fields with a Rewrite/Link read via getRenderTokens(). The
+render-once fast path is therefore only byte-exact when the surviving last field
+has no alter/rewrite; otherwise this falls back to the original full inner loop.
+Verified byte-identical against a real events/page_month calendar payload.
+
+See TortoiseWolfe/gig-city-drupal#200 and #113 (upstream reports).
+
+--- a/src/FullcalendarViewPreprocess.php
++++ b/src/FullcalendarViewPreprocess.php
+@@ -219,16 +219,51 @@
+         // Calendar event end date.
+         $end_dates = empty($end_field) || !$current_entity->hasField($end_field) ? '' :
+         $current_entity->get($end_field)->getValue();
+-        // Render all other fields to so they can be used in rewrite.
++        // Render fields for the rewrite. The original loop called
++        // advancedRender() for every field on every delta and overwrote
++        // $des[$idkey] each time, so only the LAST renderable field's value
++        // ever survived. Render only that surviving field, and only per-delta
++        // when its value actually varies with the delta index (#200).
+         $des = [];
+         if (!empty($start_dates) && is_array($start_dates)) {
+-          foreach ($start_dates as $i => $start_date) {
+-            $idkey = $row->index . '-' . $i;
+-            foreach ($fields as $name => $field) {
+-              if (method_exists($field, 'advancedRender')) {
+-                // Set the row_index property used by advancedRender function.
+-                $field->view->row_index = preg_match('#^' . $start_field . '(_\d+)?$#', $name) ? $i : $row->index;
+-                $des[$idkey] = $field->advancedRender($row);
++          $last_name = NULL;
++          $last_field = NULL;
++          foreach ($fields as $name => $field) {
++            if (method_exists($field, 'advancedRender')) {
++              $last_name = $name;
++              $last_field = $field;
++            }
++          }
++          if ($last_field !== NULL) {
++            // advancedRender() writes $handler->last_render, which a field with
++            // a Rewrite/Link reads from siblings via getRenderTokens(). The
++            // render-once optimisation is only byte-exact when the surviving
++            // field has no such alter; otherwise fall back to the full loop.
++            $alter = $last_field->options['alter'] ?? [];
++            $has_rewrite = !empty($alter['alter_text']) || !empty($alter['make_link'])
++              || (!empty($alter['trim']) && !empty($alter['more_link']));
++            if ($has_rewrite) {
++              foreach ($start_dates as $i => $start_date) {
++                $idkey = $row->index . '-' . $i;
++                foreach ($fields as $name => $field) {
++                  if (method_exists($field, 'advancedRender')) {
++                    $field->view->row_index = preg_match('#^' . $start_field . '(_\d+)?$#', $name) ? $i : $row->index;
++                    $des[$idkey] = $field->advancedRender($row);
++                  }
++                }
++              }
++            }
++            elseif (preg_match('#^' . $start_field . '(_\d+)?$#', $last_name)) {
++              foreach ($start_dates as $i => $start_date) {
++                $last_field->view->row_index = $i;
++                $des[$row->index . '-' . $i] = $last_field->advancedRender($row);
++              }
++            }
++            else {
++              $last_field->view->row_index = $row->index;
++              $rendered = $last_field->advancedRender($row);
++              foreach ($start_dates as $i => $start_date) {
++                $des[$row->index . '-' . $i] = $rendered;
+               }
+             }
+           }

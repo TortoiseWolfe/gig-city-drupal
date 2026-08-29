@@ -1,0 +1,973 @@
+@import "tailwindcss";
+
+@import "../components/hero-blog/hero-blog.tailwind.css";
+@import "../components/navbar/navbar.tailwind.css";
+@import "../components/anchor/anchor.tailwind.css";
+@import "../components/dropdown-menu/dropdown-menu.tailwind.css";
+/* example.org — recipe 02 hero */
+@import "../components/cd-hero/cd-hero.tailwind.css";
+/* example.org — recipe 03 stat billboard */
+@import "../components/cd-stat-billboard/cd-stat-billboard.tailwind.css";
+/* example.org — recipe 04 calendar river */
+@import "../components/cd-calendar-river/cd-calendar-river.tailwind.css";
+/* example.org — recipe 05 feature grid + icons */
+@import "../components/cd-feature-grid/cd-feature-grid.tailwind.css";
+/* example.org — recipe 06 footer skin (mountain ridgeline + Gig City stamp) */
+@import "./cd-footer-skin.css";
+/* example.org — copy-to-clipboard button on code blocks (js/code-copy.js) */
+@import "./cd-code-copy.css";
+/* example.org — recipe 07a themed text section */
+@import "../components/cd-section/cd-section.tailwind.css";
+/* example.org — recipe 07b mini card grid */
+@import "../components/cd-mini-card-grid/cd-mini-card-grid.tailwind.css";
+/* example.org — apps gallery (#75) */
+@import "../components/cd-app-gallery/cd-app-gallery.tailwind.css";
+/* example.org — recipe 07c benefits grid */
+@import "../components/cd-benefits-grid/cd-benefits-grid.tailwind.css";
+/* example.org — recipe 07d pre-join form */
+@import "../components/cd-prejoin-form/cd-prejoin-form.tailwind.css";
+/* example.org — services page categorized list grid */
+@import "./cd-services-grid.css";
+/* example.org — events listing source-filter (BEF) — #60 polish */
+@import "./cd-events-filter.css";
+/* example.org — #65 editorial event-detail card (lifted from
+   reverted 296b909; JS regression that forced the revert was in a
+   separate file — this CSS is known-good). */
+@import "../components/cd-event-detail/cd-event-detail.css";
+/* example.org — WCAG-AA contrast overrides for upstream Byte
+   regressions (body <li> + <strong>, navbar/dropdown hover). Probe-driven —
+   see tests/e2e/probe-find-invisible-text.spec.ts for measurements. */
+@import "./cd-contrast-fixes.css";
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  /* AA-compliant solid accent fill for white-on-accent buttons (#128). */
+  --color-accent-button: var(--accent-button);
+  --color-accent-button-hover: var(--accent-button-hover);
+  --color-accent-text: var(--accent-text);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
+  --font-serif: var(--font-serif);
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+
+  --shadow-2xs: var(--shadow-2xs);
+  --shadow-xs: var(--shadow-xs);
+  --shadow-sm: var(--shadow-sm);
+  --shadow: var(--shadow);
+  --shadow-md: var(--shadow-md);
+  --shadow-lg: var(--shadow-lg);
+  --shadow-xl: var(--shadow-xl);
+  --shadow-2xl: var(--shadow-2xl);
+}
+
+@theme {
+  --text-9xl: 7.5rem; /* 120px */
+  --text-9xl--line-height: 1; /* 120px */
+
+  --text-8xl: 6rem; /* 96px */
+  --text-8xl--line-height: 1; /* 96px */
+
+  --text-7xl: 4.5rem; /* 72px */
+  --text-7xl--line-height: 1; /* 72px */
+
+  --text-6xl: 3.75rem; /* 60px */
+  --text-6xl--line-height: 1; /* 60px */
+
+  --text-5xl: 3rem; /* 48px */
+  --text-5xl--line-height: 1.083333; /* 52px */
+
+  --text-4xl: 2.5rem; /* 40px */
+  --text-4xl--line-height: 1.2; /* 48px */
+
+  --text-3xl: 2rem; /* 32px */
+  --text-3xl--line-height: 1.3125; /* 42px */
+
+  --text-2xl: 1.5rem; /* 24px */
+  --text-2xl--line-height: 1.3333; /* 32px */
+
+  --text-xl: 1.25rem; /* 20px */
+  --text-xl--line-height: 1.35; /* 30px */
+
+  --text-lg: 1.125rem; /* 18px */
+  --text-lg--line-height: 1.5; /* 27px */
+
+  --text-base: 1rem; /* 16px */
+  --text-base--line-height: 1.5; /* 24px */
+
+  --text-md: var(--text-base);
+  --text-md--line-height: var(--text-base--line-height);
+
+  --text-sm: 0.875rem; /* 14px */
+  --text-sm--line-height: 1.5; /* 21px */
+
+  --text-xs: 0.75rem; /* 12px */
+  --text-xs--line-height: 1.5; /* 18px */
+
+  --font-weight-light: 300;
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+
+  --spacing: 4px;
+}
+
+/* Custom theme classes. */
+@layer base {
+  /* ─── example.org — Gig City editorial layer (recipe 01) ───
+     Source mockup: docs/mockups/gigcity/index.html
+     Reproduction: docs/RECIPE-01-BRANDING.md
+     ────────────────────────────────────────────────────────────────── */
+  body {
+    @apply bg-background font-normal text-foreground antialiased;
+    font-feature-settings: "ss01", "cv11", "liga", "kern";
+    position: relative;
+  }
+
+  /* Grain overlay — fixed across viewport, multiply blend, ink-on-paper feel */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1000;
+    opacity: 0.05;
+    mix-blend-mode: multiply;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' seed='7'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.55 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+  }
+
+  /* Selection — Signal Green on Deep Current */
+  ::selection {
+    background: var(--cd-signal-green);
+    color: var(--cd-deep-current);
+  }
+
+  p {
+    @apply mb-4;
+    text-wrap: balance;
+  }
+
+  ul,
+  ol {
+    @apply list-disc ps-5;
+  }
+
+  /* Set base heading styles since Tailwind sets them to inherit. */
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    text-wrap: balance;
+  }
+
+  h1 {
+    @apply text-5xl font-semibold md:text-6xl lg:text-7xl;
+    /* Fraunces editorial display — opsz axis tuned for billboard scale */
+    font-family: var(--font-serif);
+    font-weight: 500;
+    letter-spacing: -0.035em;
+    line-height: 0.95;
+    font-variation-settings: "opsz" 144, "SOFT" 30;
+    font-feature-settings: "ss01", "ss02", "liga";
+  }
+
+  h2 {
+    @apply text-3xl font-semibold md:text-4xl lg:text-5xl;
+    font-family: var(--font-serif);
+    font-weight: 500;
+    letter-spacing: -0.025em;
+    line-height: 1.05;
+    font-variation-settings: "opsz" 96, "SOFT" 30;
+    font-feature-settings: "ss01", "liga";
+  }
+
+  /* Italic emphasis inside H1/H2 — secondary teal w/ softer Fraunces curves */
+  h1 em,
+  h2 em {
+    font-style: italic;
+    font-weight: 400;
+    color: var(--cd-grid-teal);
+    font-variation-settings: "opsz" 96, "SOFT" 60;
+  }
+
+  h3 {
+    @apply text-2xl font-semibold md:text-3xl;
+  }
+
+  h4 {
+    @apply text-xl font-semibold md:text-2xl;
+  }
+
+  h5 {
+    @apply text-lg font-semibold md:text-xl;
+  }
+
+  h6 {
+    @apply text-base font-semibold md:text-lg;
+  }
+
+  code,
+  pre {
+    @apply font-mono text-sm text-inherit;
+  }
+
+  small {
+    @apply text-sm text-inherit;
+  }
+
+  strong,
+  b {
+    @apply font-semibold text-inherit;
+  }
+
+  em,
+  i {
+    @apply text-inherit italic;
+  }
+
+  hr {
+    @apply my-4 border-t border-muted;
+  }
+
+  table {
+    @apply w-full border-collapse text-base text-inherit lg:text-lg 2xl:text-xl;
+  }
+
+  th,
+  td {
+    @apply border border-border px-4 py-3 text-left text-base text-inherit lg:text-lg 2xl:text-xl;
+  }
+
+  th {
+    @apply bg-muted font-semibold;
+  }
+
+  tr:nth-child(even) {
+    @apply bg-muted/30;
+  }
+
+
+
+  sup {
+    font-size: 60%;
+    top: -0.5em;
+    /* ^ match normalize to avoid conflicts. */
+  }
+
+  .hide-scrollbar-x::-webkit-scrollbar {
+    height: 0px;
+  }
+
+  .hide-scrollbar-x {
+    scrollbar-width: none; /* Firefox */
+    -ms-overflow-style: none; /* IE and Edge */
+  }
+}
+
+@layer components {
+  .webform-submission-form {
+    .visually-hidden {
+      @apply sr-only;
+    }
+  }
+
+  .webform-submission-form,
+  .fieldset-wrapper,
+  *[id^="edit-page-"] {
+    @apply flex flex-col gap-8;
+  }
+
+  fieldset:not(.webform-type-fieldset) .fieldset-wrapper {
+    @apply gap-1;
+  }
+
+  label,
+  .fieldset-legend {
+    @apply mb-1 block text-sm font-semibold md:text-base;
+  }
+
+  .form-item:focus-within,
+  .fieldgroup:focus-within {
+    > label,
+    .fieldset-legend {
+      @apply text-foreground;
+    }
+  }
+
+  .webform-element-description {
+    @apply mt-2 text-xs;
+  }
+
+  .form-required::after {
+    @apply ml-1 text-red-500;
+    content: "*";
+  }
+
+  input[type="text"],
+  input[type="email"],
+  input[type="tel"],
+  input[type="url"],
+  input[type="number"],
+  input[type="password"],
+  input[type="search"],
+  input[type="date"],
+  input[type="time"],
+  textarea,
+  select {
+    @apply w-full border-0 border-b bg-transparent p-1.5 text-base outline-none;
+  }
+
+  input[type="text"]:focus,
+  input[type="email"]:focus,
+  input[type="tel"]:focus,
+  input[type="url"]:focus,
+  input[type="number"]:focus,
+  input[type="password"]:focus,
+  input[type="search"]:focus,
+  input[type="date"]:focus,
+  input[type="time"]:focus,
+  textarea:focus,
+  select:focus {
+    @apply border-border bg-muted/60 shadow-sm;
+  }
+
+  select:focus {
+    @apply text-foreground;
+  }
+
+  input::placeholder,
+  textarea::placeholder,
+  select {
+    @apply text-muted-foreground;
+  }
+
+  .form-submit,
+  input.button {
+    @apply cursor-pointer rounded-lg bg-primary px-5 py-2 text-base text-primary-foreground;
+  }
+
+  .form-submit:hover,
+  input.button:hover {
+    @apply bg-primary/85;
+  }
+
+  .form-item--error input,
+  .form-item--error textarea,
+  .form-item--error select {
+    @apply border-red-500;
+  }
+
+  .form-item--error input:focus,
+  .form-item--error textarea:focus,
+  .form-item--error select:focus {
+    @apply border-red-500 shadow-sm;
+  }
+
+  .form-item--error-message {
+    @apply mt-1 mb-3 basis-full text-sm text-red-500;
+  }
+
+  .webform-options-display-one-column {
+    @apply flex flex-col gap-2;
+  }
+
+  .webform-type-checkbox.form-item,
+  .webform-type-radio.form-item {
+    @apply flex flex-wrap gap-2;
+
+    label {
+      @apply m-0 font-normal;
+    }
+  }
+
+  .progress-text {
+    @apply text-inherit!;
+  }
+
+  /* #70: Tech Strategy Tool value-chain accordion titles read as
+     subheadings (the client May 20 + Jun 9). Visual match for the sibling
+     h3.webform-section-title; <summary> keeps role=button +
+     aria-expanded + the disclosure marker, so no heading-semantics
+     faking. Scoped to this one form. */
+  .webform-submission-tech-strategy-form details.form-wrapper > summary {
+    @apply text-2xl font-semibold md:text-3xl cursor-pointer;
+    text-wrap: balance;
+  }
+
+  /* #70: "8-10 points of space after field descriptions and the name
+     of the next field" — 12px between stacked direct children of the
+     section/details wrappers (descriptions render flush against the
+     next label otherwise). Direct children only: composite-table rows
+     are untouched. Scoped to this one form so the compact contact/
+     membership/newsletter forms keep their existing rhythm. */
+  .webform-submission-tech-strategy-form .webform-section-wrapper > * + *,
+  .webform-submission-tech-strategy-form details.form-wrapper > * + * {
+    @apply mt-6;
+  }
+
+  /* #106: the client — "the helper text … looks like it goes with the
+     question/item below." #70 added even spacing, but the description
+     still floated ~equidistant (8px to its own input, 12px to the next
+     field). Tuck the description tight under its OWN field, then rely on
+     the larger between-field gap (mt-6 above) to clearly separate it
+     from the next one. Net: description visually belongs to its field. */
+  .webform-submission-tech-strategy-form .webform-element-description {
+    @apply mt-1;
+  }
+}
+
+/* Override the moderation form block background. */
+.entity-moderation-form {
+  background: inherit;
+}
+
+/* Sticky navbar with solid background */
+.sticky-nav {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background-color: var(--background);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+/* Emoji icon list styling */
+.emoji-list {
+  list-style: none;
+  padding-inline-start: 0;
+}
+
+/* Fix navbar logo: SVG collapses to 0 width with h-full w-full on a height-only parent */
+.navbar--logo .branding {
+  width: auto;
+  aspect-ratio: 2 / 1;
+}
+
+/* Search input needs visible border on light theme */
+.navbar--search input[name="keywords"] {
+  border: 1px solid var(--border);
+  border-radius: 0.375rem;
+  padding: 0.375rem 0.75rem;
+}
+
+/* Ensure the page content does not cover the top bar when scrolling. */
+.layout-container {
+  position: relative;
+  z-index: 1;
+  /* Sticky footer site-wide: flex-column wrapper at min viewport height
+     so the footer pins to the bottom on short pages instead of floating
+     mid-screen. Per the client's May 14 review of the event detail page. */
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+.layout-container > main {
+  /* Take all remaining vertical space — pushes the footer down. */
+  flex: 1 0 auto;
+}
+
+@layer utilities {
+  /* For custom utility classes with highest precedence. */
+
+  /* Set the container query context for full-width elements. */
+  .layout-content {
+    container-type: inline-size;
+  }
+
+  /* Set a fixed width on the main content container. */
+  .region-content {
+    @apply container mx-auto px-4 pb-8;
+  }
+
+  /* Add a utility class for full-width elements. */
+  .cq-full {
+    width: 100cqw;
+    margin-inline: calc(-50cqw + 50%);
+  }
+
+  /* Provide basic styles for views elements. */
+  .views-exposed-form {
+    @apply flex items-center gap-2;
+  }
+
+  .view-header {
+    @apply pb-4 md:pb-6;
+  }
+
+  /* Provide basic styles for search results page. */
+  .view-search.view-display-id-page {
+    .view-content {
+      @apply flex max-w-4xl flex-col gap-4 md:gap-6;
+    }
+
+    a {
+      @apply text-sky-600 underline hover:text-sky-800;
+    }
+
+    .views-field-search-api-excerpt {
+      @apply text-muted-foreground;
+    }
+  }
+
+  /* Responsive text size utility. */
+  .heading-responsive-8xl {
+    @apply text-6xl md:text-7xl xl:text-8xl;
+  }
+
+  .heading-responsive-7xl {
+    @apply text-5xl md:text-6xl xl:text-7xl;
+  }
+
+  .heading-responsive-6xl {
+    @apply text-4xl md:text-5xl xl:text-6xl; /* H1 */
+  }
+
+  .heading-responsive-5xl {
+    @apply text-3xl md:text-4xl xl:text-5xl;
+  }
+
+  .heading-responsive-4xl {
+    @apply text-3xl xl:text-4xl; /* H2 */
+  }
+
+  .heading-responsive-3xl {
+    @apply text-2xl xl:text-3xl; /* H3 */
+  }
+
+  .heading-responsive-2xl {
+    @apply text-xl md:text-2xl; /* H4 */
+  }
+
+  .heading-responsive-xl {
+    @apply text-lg md:text-xl; /* H5 */
+  }
+}
+
+/* (Removed the per-image `object-fit: contain !important` hack for the
+   "Digital Development" / "Smart Planning" SVGs — superseded by the editor
+   "Image fit → Fit" control + "Natural" aspect ratio ported from Eduity #85,
+   #87. The dark-background rule for the white-text SVG is kept below.) */
+
+/* Hero section (primary bg): center all content */
+section.text-primary-foreground {
+  text-align: center;
+}
+
+section.text-primary-foreground header,
+section.text-primary-foreground footer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* Constrain logo bug in hero section */
+img[alt="example.org logo"] {
+  max-width: 120px;
+  max-height: 120px;
+  margin: 0 auto;
+}
+
+/* Digital Development SVG has white text — needs dark background on light theme */
+img[alt*="Digital Development"] {
+  background-color: oklch(0.2 0.03 265);
+  border-radius: 0.5rem;
+  padding: 0.5rem;
+}
+
+/* ===================================================================
+   VISUAL POLISH — Depth, spacing, and refinement
+   =================================================================== */
+
+/* Code blocks for long-form content (the "How We Built It" tutorial blog
+   series, #46-#55). The base `code, pre` rule (font-mono only) is fine for the
+   rare inline token, but a tutorial post full of Docker/YAML/Drush snippets
+   needs real block styling: a <pre> wraps a <code class="language-*"> and gets
+   a subtle surface, padding, rounded corners, and horizontal scroll so long
+   command lines don't blow out the column. Inline <code> (not inside <pre>)
+   gets a small chip background. Scoped so it only dresses up code that lives in
+   rendered body content, not the editor chrome. */
+pre {
+  background: var(--muted);
+  color: var(--foreground);
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  padding: 1rem 1.25rem;
+  margin: 1rem 0;
+  overflow-x: auto;
+  line-height: 1.5;
+}
+pre code {
+  background: transparent;
+  padding: 0;
+  border: 0;
+  font-size: 0.875rem;
+  white-space: pre;
+}
+/* Inline code (a <code> NOT wrapped in <pre>) — a subtle chip. */
+:not(pre) > code {
+  background: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: 0.25rem;
+  padding: 0.1em 0.35em;
+  font-size: 0.875em;
+}
+
+/* Image component width (#163, Eduity #121): cap the figure's width so a
+   logo/graphic can be placed smaller than the full column width. Explicit CSS
+   (not Tailwind max-w-[%] arbitrary values, which aren't reliably extracted
+   from twig CVA strings by the v4 build). Default `image-w-full` = unchanged
+   behaviour; pair with mr-auto / mx-auto / ml-auto for left / center / right
+   alignment. */
+.image-w-full {
+  width: 100%;
+}
+.image-w-three-quarter {
+  width: 75%;
+}
+.image-w-half {
+  width: 50%;
+}
+.image-w-quarter {
+  width: 25%;
+}
+
+/* Anchor spans between sections should not add visible space on the
+   front-end (#160, Eduity #120). The component's anchor.js only adds
+   `.anchor--visible` (the dotted helper box) when inside the Canvas editor, so
+   on the published page the anchor must collapse to a zero-height, zero-width
+   scroll target — otherwise the bare <span> still occupies a line and pushes
+   the content below it down (the client: "anchors take up space and overshoot the
+   content"). `scroll-margin-top` makes an in-page jump (#anchor) land BELOW the
+   sticky navbar instead of hiding the target/content underneath it. */
+span.anchor:not(.anchor--visible) {
+  display: block;
+  height: 0;
+  line-height: 0;
+  font-size: 0;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  /* Anchor landing offset is governed globally by html { scroll-padding-top }
+     + js/anchor-offset.js (#212), sized to the MEASURED sticky-nav height.
+     A per-target scroll-margin-top here would ADD to scroll-padding-top (CSS
+     spec: snap pos = top − padding − margin) and overshoot — the client's exact
+     "anchors overshoot" report. Keep the target itself zero-margin. */
+}
+
+/* Muted sections (About): centered heading, left-aligned body, top accent */
+section.text-muted-foreground {
+  position: relative;
+}
+
+section.text-muted-foreground header {
+  text-align: center;
+}
+
+section.text-muted-foreground::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 80%;
+  height: 5px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    oklch(0.401 0.153 264.1) 20%,
+    oklch(0.651 0.179 52.6) 50%,
+    oklch(0.714 0.183 128.9) 80%,
+    transparent
+  );
+  border-radius: 2px;
+}
+
+section.text-muted-foreground .grid p {
+  max-width: 52rem;
+  margin-left: auto;
+  margin-right: auto;
+  text-align: left;
+  line-height: 1.8;
+}
+
+
+
+/* Space between heading and subtitle in section headers */
+header > h2 + div {
+  margin-top: 1rem;
+}
+
+/* ---------------------------------------------------------------
+   CARDS — drop shadows, hover effects, image treatment
+   --------------------------------------------------------------- */
+
+/* All cards: strong drop shadow at rest */
+.group.shadow-lg {
+  box-shadow:
+    0 4px 6px -1px oklch(0.15 0.02 265 / 0.1),
+    0 10px 20px -5px oklch(0.15 0.02 265 / 0.12);
+  transition: box-shadow 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+              transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.group.shadow-lg:hover {
+  box-shadow:
+    0 20px 40px -12px oklch(0.15 0.02 265 / 0.2),
+    0 8px 16px -4px oklch(0.15 0.02 265 / 0.1);
+}
+
+/* Card images: drop shadow + rounded corners */
+.group img[data-component-id="canvas:image"],
+.group figure img {
+  box-shadow: 0 4px 12px oklch(0.15 0.02 265 / 0.15);
+  border-radius: 0.5rem;
+}
+
+/* Blog cards: ensure dark text on light bg (override card-foreground) */
+.group.shadow-lg h3,
+.group.shadow-lg p {
+  color: oklch(0.15 0.02 265);
+}
+
+/* Blog card links stay dark */
+.group.shadow-lg h3 a {
+  color: oklch(0.15 0.02 265);
+}
+
+.group.shadow-lg h3 a:hover {
+  color: oklch(0.401 0.153 264.1);
+}
+
+/* ---------------------------------------------------------------
+   SECTION BACKGROUNDS — gradient depth
+   --------------------------------------------------------------- */
+
+/* Services section: subtle gradient bg for depth */
+section.text-foreground:has(h2.text-center) {
+  background: linear-gradient(
+    180deg,
+    oklch(0.99 0 0) 0%,
+    oklch(0.96 0.005 265) 100%
+  );
+}
+
+/* Contact section: light gradient for visual separation */
+section:has(h2.text-center) + section {
+  background: linear-gradient(
+    180deg,
+    oklch(0.97 0.003 265) 0%,
+    oklch(0.99 0 0) 100%
+  );
+}
+
+/* ---------------------------------------------------------------
+   IMAGES — drop shadows everywhere
+   --------------------------------------------------------------- */
+
+/* Hero side-by-side images (service pages) */
+figure img,
+[data-component-id="canvas:image"] img {
+  box-shadow: 0 4px 16px oklch(0.15 0.02 265 / 0.12);
+}
+
+/* Service page hero images */
+.hero-side-by-side img {
+  box-shadow: 0 8px 24px oklch(0.15 0.02 265 / 0.15);
+  border-radius: 0.75rem;
+}
+
+/* ---------------------------------------------------------------
+   BLOG CARDS — image overlays, shadows, readability
+   --------------------------------------------------------------- */
+
+/* Blog listing cards: image gets overlay gradient for text readability */
+.views-row .group figure {
+  position: relative;
+  overflow: hidden;
+  border-radius: 0.5rem;
+}
+
+.views-row .group figure::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 50%;
+  background: linear-gradient(
+    to top,
+    oklch(0.15 0.02 265 / 0.6) 0%,
+    transparent 100%
+  );
+  pointer-events: none;
+  border-radius: 0 0 0.5rem 0.5rem;
+}
+
+/* Blog card images: drop shadow + slight zoom on hover */
+.views-row .group figure img {
+  box-shadow: 0 4px 12px oklch(0.15 0.02 265 / 0.15);
+  border-radius: 0.5rem;
+  transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.views-row .group:hover figure img {
+  transform: scale(1.05);
+}
+
+/* Blog cards: ensure strong shadow + white bg */
+.views-row .group {
+  background: oklch(0.99 0 0) !important;
+  box-shadow:
+    0 4px 6px -1px oklch(0.15 0.02 265 / 0.08),
+    0 10px 20px -5px oklch(0.15 0.02 265 / 0.1) !important;
+}
+
+.views-row .group:hover {
+  box-shadow:
+    0 16px 32px -8px oklch(0.15 0.02 265 / 0.18),
+    0 6px 12px -3px oklch(0.15 0.02 265 / 0.08) !important;
+}
+
+/* Blog card text: always dark and readable */
+.views-row .group h3,
+.views-row .group h3 a,
+.views-row .group p {
+  color: oklch(0.15 0.02 265) !important;
+}
+
+.views-row .group h3 a:hover {
+  color: oklch(0.401 0.153 264.1) !important;
+}
+
+/* Blog card title: bolder weight */
+.views-row .group h3 {
+  font-weight: 600;
+}
+
+/* Blog listing section: subtle gradient bg */
+.view-blog {
+  background: linear-gradient(
+    180deg,
+    oklch(0.97 0.003 265) 0%,
+    oklch(0.99 0 0) 100%
+  );
+  padding: 2rem 0;
+  border-radius: 0.5rem;
+}
+
+/* ---------------------------------------------------------------
+   BLOG POST — CTA section + hero accent fixes
+   --------------------------------------------------------------- */
+
+/* Blog content section: remove accent bg so body text is on white */
+section.text-accent-foreground .bg-accent[class*="inset"] {
+  background: transparent !important;
+}
+
+/* Blog content text: ensure dark readable text on white bg */
+section.text-accent-foreground {
+  color: oklch(0.15 0.02 265) !important;
+}
+
+section.text-accent-foreground h2,
+section.text-accent-foreground p {
+  color: oklch(0.15 0.02 265) !important;
+}
+
+/* Blog CTA buttons: use primary blue instead of green */
+section.text-accent-foreground a.bg-accent {
+  background: oklch(0.401 0.153 264.1) !important;
+  color: white !important;
+}
+
+section.text-accent-foreground a.bg-accent:hover {
+  background: oklch(0.35 0.16 264) !important;
+}
+
+/* Hero blog: smooth gradient transition on accent bar (no hard edge) */
+[class*="hero"] .bg-accent[class*="-bottom-"] {
+  background: linear-gradient(
+    to bottom,
+    oklch(0.401 0.153 264.1) 0%,
+    oklch(0.401 0.153 264.1 / 0.6) 40%,
+    oklch(0.401 0.153 264.1 / 0) 100%
+  ) !important;
+}
+
+/* Blog post images: drop shadows */
+article img,
+.node--type-blog img,
+.field--name-field-media-image img {
+  box-shadow: 0 4px 16px oklch(0.15 0.02 265 / 0.15);
+  border-radius: 0.5rem;
+}
+
+/* "More insights" related posts cards: drop shadows */
+.view-blog-related .group,
+section:has(h2:first-child) .group {
+  box-shadow: 0 4px 12px oklch(0.15 0.02 265 / 0.1);
+}
+
+/* WCAG 2.1 AA color-contrast (axe-core): the navbar dropdown trigger
+   <span> ("Services") and sibling <a> menu items had no explicit text
+   color in their non-hover state, so they inherited a value that pa11y
+   computed as failing 4.5:1 contrast. Force the foreground color in the
+   base state.
+   The :not() restrictions matter — the original rule applied in BOTH
+   rest and hover states, and because this rule is outside @layer it
+   beat the Tailwind hover utilities + any cd-* override. The result was
+   dark-slate text on dark-blue hover background = 1.28:1 (probe-measured
+   2026-05-04). Restricting to :not(:hover):not(:focus) lets the hover
+   utility apply on hover. */
+li[data-level="1"] > span[data-level="1"]:not(:hover):not(:focus),
+li[data-level="1"] > a[data-level="1"]:not(:hover):not(:focus) {
+  color: var(--foreground);
+}
+
+/* Announcements banner: Canvas renders the block_content block as a
+   plain div with no block template wrapper (Canvas PageRegion bypasses
+   Drupal's block render pipeline — there is intentionally no
+   block--announcements-banner.html.twig, and no .announcements-banner
+   class). Style it via CSS targeting the first child of .region-header
+   that ISN'T the navbar. The banner div has an id like block-<uuid> and
+   contains the banner <p> tag directly. */
+.region-header > div:first-child:not(.navbar) {
+  background: var(--primary);
+  text-align: center;
+  padding: 1.25rem 2rem;
+}
+.region-header > div:first-child:not(.navbar) p {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: white;
+  margin: 0;
+}
+.region-header > div:first-child:not(.navbar) a {
+  text-decoration: underline;
+  color: white;
+}
+.region-header > div:first-child:not(.navbar) a:hover {
+  opacity: 0.8;
+}

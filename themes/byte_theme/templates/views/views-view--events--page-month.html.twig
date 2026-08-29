@@ -1,0 +1,172 @@
+{#
+/**
+ * @file
+ * Calendar page (/calendar) main view template.
+ *
+ * Two affordances above the calendar:
+ *   1. "Download events (.ics)" — primary, downloads the file once.
+ *      One-time snapshot of current events.
+ *   2. "Subscribe" — secondary, a native <details>/<summary> disclosure
+ *      exposing three platform-specific routes to the SAME underlying
+ *      subscription URL (/events/ics):
+ *        - Apple Calendar / Outlook desktop via webcal:// scheme
+ *        - Google Calendar via its deep-link helper
+ *        - Other apps via a selectable plain https:// URL
+ *      All three reach the same calendar feed — three doors to one
+ *      room. This replaces the previous single webcal:// button,
+ *      which silently failed for visitors whose OS has no webcal
+ *      handler registered (most Linux, Chromebook, Android browsers).
+ *
+ * Per the client May 13/14: "subscribe vs download — they are two
+ * different things." This template makes that distinction explicit.
+ * Zero JavaScript — native <details>/<summary> + server-computed URLs
+ * via the byte_theme_preprocess_views_view__events__page_month() hook.
+ */
+#}
+{% set classes = ['view', 'view-' ~ (id|clean_class), 'view-id-' ~ id, 'view-display-id-' ~ display_id, dom_id ? 'js-view-dom-id-' ~ dom_id] %}
+{# ics_webcal_url is supplied by byte_theme_preprocess_views_view__events__page_month
+   in byte_theme.theme. Falls back to nothing if empty (CLI/test context).
+   The calendar-subscribe library adds click-outside-closes, Esc-closes,
+   and a copy-to-clipboard button for the manual URL. See js/calendar-subscribe.js
+   header for safety rationale (no MutationObserver, no FullCalendar DOM touch). #}
+{{ attach_library('byte_theme/calendar-subscribe') }}
+<div {{ attributes.addClass(classes) }}>
+  {{ title_prefix }}
+  {% if title %}
+    {{ title }}
+  {% endif %}
+  {{ title_suffix }}
+
+  {# Download + Subscribe (visitor actions) + Manage calendars (admin).
+     Right-aligned above the calendar grid. The admin control is gated +
+     pushed to the far right with a copper accent so it reads as an editor
+     tool, not a third visitor action. #}
+  <div class="cd-cal__subscribe-row">
+    <a class="cd-cal__subscribe-btn" href="/events/ics" download
+       aria-label="Download events calendar as an iCalendar file">
+      <svg class="cd-cal__subscribe-icon" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">
+        <path d="M208,32H184V24a8,8,0,0,0-16,0v8H88V24a8,8,0,0,0-16,0v8H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32ZM72,48v8a8,8,0,0,0,16,0V48h80v8a8,8,0,0,0,16,0V48h24V80H48V48ZM208,208H48V96H208V208Zm-50.34-69.66a8,8,0,0,1,0,11.32l-24,24a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L120,148.69V112a8,8,0,0,1,16,0v36.69l10.34-10.35A8,8,0,0,1,157.66,138.34Z"/>
+      </svg>
+      Download events (.ics)
+    </a>
+    {% if ics_https_url %}
+      <details class="cd-cal__subscribe-details">
+        <summary class="cd-cal__subscribe-btn cd-cal__subscribe-btn--secondary cd-cal__subscribe-summary"
+                 aria-label="Subscribe to this events calendar — choose your calendar app">
+          <svg class="cd-cal__subscribe-icon" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">
+            <path d="M208,32H184V24a8,8,0,0,0-16,0v8H88V24a8,8,0,0,0-16,0v8H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32Zm0,176H48V96H208Z"/>
+          </svg>
+          Subscribe
+          <svg class="cd-cal__subscribe-chevron" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">
+            <path d="M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z"/>
+          </svg>
+        </summary>
+        <div class="cd-cal__subscribe-options" role="group" aria-label="Choose your calendar app">
+          <a class="cd-cal__subscribe-option" href="{{ ics_webcal_url }}">
+            <strong>Apple Calendar &amp; Outlook</strong>
+            <span>Opens your installed calendar app</span>
+          </a>
+          <a class="cd-cal__subscribe-option" href="{{ ics_google_url }}" target="_blank" rel="noopener">
+            <strong>Google Calendar</strong>
+            <span>Opens calendar.google.com to add the subscription</span>
+          </a>
+          <div class="cd-cal__subscribe-option cd-cal__subscribe-option--manual">
+            <strong>Other calendar app</strong>
+            <span>Paste this URL into your calendar's <em>Subscribe to URL</em> feature:</span>
+            <div class="cd-cal__subscribe-url-row">
+              <code class="cd-cal__subscribe-url" id="cd-cal-subscribe-url-listing">{{ ics_https_url }}</code>
+              <button type="button"
+                      class="cd-cal__subscribe-copy"
+                      data-target="cd-cal-subscribe-url-listing"
+                      aria-label="Copy subscription URL to clipboard">
+                <svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" width="14" height="14">
+                  <path d="M216,32H88a8,8,0,0,0-8,8V80H40a8,8,0,0,0-8,8V216a8,8,0,0,0,8,8H168a8,8,0,0,0,8-8V176h40a8,8,0,0,0,8-8V40A8,8,0,0,0,216,32ZM160,208H48V96H160Zm48-48H176V88a8,8,0,0,0-8-8H96V48H208Z"/>
+                </svg>
+                <span class="cd-cal__subscribe-copy-label">Copy</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </details>
+    {% endif %}
+
+    {# Admin-only "Add event" control — links to the event node add form so an
+       editor can author a one-off event by hand (the client: "can I just add an
+       event directly to the Calendar?", #105). Gated on `create event content`
+       so anonymous visitors never see it. Parallels the "Manage calendars"
+       control below (which handles iCal feeds, #79); this one is for a single
+       hand-authored event. Keeps the `cd-cal-add-event__link` class for e2e. #}
+    {% if logged_in and user.hasPermission('create event content') %}
+      <a class="cd-cal__subscribe-btn cd-cal__subscribe-btn--secondary cd-cal__subscribe-btn--admin cd-cal-add-event__link"
+         href="/node/add/event"
+         aria-label="Add a single event to the calendar">
+        <svg class="cd-cal__subscribe-icon" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">
+          <path d="M208,32H184V24a8,8,0,0,0-16,0v8H88V24a8,8,0,0,0-16,0v8H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32ZM72,48v8a8,8,0,0,0,16,0V48h80v8a8,8,0,0,0,16,0V48h24V80H48V48ZM208,208H48V96H208V208Zm-40-56a8,8,0,0,1-8,8H136v24a8,8,0,0,1-16,0V160H96a8,8,0,0,1,0-16h24V120a8,8,0,0,1,16,0v24h24A8,8,0,0,1,168,152Z"/>
+        </svg>
+        Add event
+      </a>
+    {% endif %}
+
+    {# Admin-only "Manage calendars" control — links to the Feeds UI where an
+       editor/admin adds or removes iCal calendar sources. Gated on the
+       `access feed overview` permission so anonymous visitors never see it.
+       Styled as a secondary button with a copper accent + far-right placement
+       to distinguish it from the visitor Download/Subscribe actions. Keeps the
+       `cd-cal-admin__link` class for the e2e selector. Part of #60 Ask 4. #}
+    {% if logged_in and user.hasPermission('access feed overview') %}
+      <a class="cd-cal__subscribe-btn cd-cal__subscribe-btn--secondary cd-cal__subscribe-btn--admin cd-cal-admin__link"
+         href="/admin/content/feed"
+         aria-label="Manage calendar sources — add or remove calendar feeds">
+        <svg class="cd-cal__subscribe-icon" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">
+          <path d="M128,80a48,48,0,1,0,48,48A48.05,48.05,0,0,0,128,80Zm0,80a32,32,0,1,1,32-32A32,32,0,0,1,128,160Zm88-29.84q.06-2.16,0-4.32l14.92-18.64a8,8,0,0,0,1.48-7.06,107.21,107.21,0,0,0-10.88-26.25,8,8,0,0,0-6-3.93l-23.72-2.64q-1.48-1.56-3-3L186,40.54a8,8,0,0,0-3.94-6,107.71,107.71,0,0,0-26.25-10.87,8,8,0,0,0-7.06,1.49L130.16,40Q128,40,125.84,40L107.2,25.11a8,8,0,0,0-7.06-1.48A107.6,107.6,0,0,0,73.89,34.51a8,8,0,0,0-3.93,6L67.32,64.27q-1.56,1.49-3,3L40.54,70a8,8,0,0,0-6,3.94,107.71,107.71,0,0,0-10.87,26.25,8,8,0,0,0,1.49,7.06L40,125.84Q40,128,40,130.16L25.11,148.8a8,8,0,0,0-1.48,7.06,107.21,107.21,0,0,0,10.88,26.25,8,8,0,0,0,6,3.93l23.72,2.64q1.49,1.56,3,3L70,217.46a8,8,0,0,0,3.94,6,107.71,107.71,0,0,0,26.25,10.87,8,8,0,0,0,7.06-1.49L125.84,216q2.16.06,4.32,0l18.64,14.92a8,8,0,0,0,7.06,1.48,107.21,107.21,0,0,0,26.25-10.88,8,8,0,0,0,3.93-6l2.64-23.72q1.56-1.48,3-3L216,186a8,8,0,0,0,6-3.94,107.71,107.71,0,0,0,10.87-26.25,8,8,0,0,0-1.49-7.06Zm-16.1-6.5a73.93,73.93,0,0,1,0,8.68,8,8,0,0,0,1.74,5.48l14.19,17.73a91.57,91.57,0,0,1-6.23,15l-22.6,2.56a8,8,0,0,0-5.1,2.64,74.11,74.11,0,0,1-6.14,6.14,8,8,0,0,0-2.64,5.1l-2.51,22.58a91.32,91.32,0,0,1-15,6.23l-17.74-14.19a8,8,0,0,0-5-1.75h-.48a73.93,73.93,0,0,1-8.68,0,8,8,0,0,0-5.48,1.74L100.45,215.6a91.57,91.57,0,0,1-15-6.23L82.89,186.77a8,8,0,0,0-2.64-5.1,74.11,74.11,0,0,1-6.14-6.14,8,8,0,0,0-5.1-2.64L46.43,170.32a91.32,91.32,0,0,1-6.23-15l14.19-17.74a8,8,0,0,0,1.74-5.48,73.93,73.93,0,0,1,0-8.68,8,8,0,0,0-1.74-5.48L40.2,100.45a91.57,91.57,0,0,1,6.23-15L69,82.89a8,8,0,0,0,5.1-2.64,74.11,74.11,0,0,1,6.14-6.14A8,8,0,0,0,82.89,69L85.4,46.43a91.32,91.32,0,0,1,15-6.23l17.74,14.19a8,8,0,0,0,5.48,1.74,73.93,73.93,0,0,1,8.68,0,8,8,0,0,0,5.48-1.74L155.55,40.2a91.57,91.57,0,0,1,15,6.23L173.11,69a8,8,0,0,0,2.64,5.1,74.11,74.11,0,0,1,6.14,6.14,8,8,0,0,0,5.1,2.64l22.58,2.51a91.32,91.32,0,0,1,6.23,15l-14.19,17.74A8,8,0,0,0,199.9,123.66Z"/>
+        </svg>
+        Manage calendars
+      </a>
+    {% endif %}
+  </div>
+
+  {% if header %}
+    <div class="view-header">
+      {{ header }}
+    </div>
+  {% endif %}
+  {% if exposed %}
+    <div class="view-filters">
+      {{ exposed }}
+    </div>
+  {% endif %}
+  {% if attachment_before %}
+    <div class="attachment attachment-before">
+      {{ attachment_before }}
+    </div>
+  {% endif %}
+
+  {% block view_content %}
+    {% if rows %}
+      <div {{ content_attributes }}>
+        {{ rows }}
+      </div>
+    {% elseif empty %}
+      <div class="view-empty">
+        {{ empty }}
+      </div>
+    {% endif %}
+  {% endblock %}
+
+  {% if pager %}
+    {{ pager }}
+  {% endif %}
+  {% if attachment_after %}
+    <div class="attachment attachment-after">
+      {{ attachment_after }}
+    </div>
+  {% endif %}
+  {% if more %}
+    {{ more }}
+  {% endif %}
+  {% if footer %}
+    <div class="view-footer">
+      {{ footer }}
+    </div>
+  {% endif %}
+</div>

@@ -1,0 +1,134 @@
+"$schema": "https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json"
+name: Image card
+group: Card
+props:
+  type: object
+  required:
+    - heading_text
+    - orientation
+    - style
+  properties:
+    background:
+      type: string
+      title: Background
+      enum:
+        - default
+        - accent
+        - primary
+        - inverted
+      meta:enum:
+        default: Default
+        accent: Accent
+        primary: Primary
+        inverted: Inverted
+      examples:
+        - default
+    style:
+      type: string
+      title: Style
+      enum:
+        - framed
+        - full
+      meta:enum:
+        framed: Framed
+        full: Full width
+      examples:
+        - framed
+    orientation:
+      type: string
+      title: Orientation
+      enum:
+        - vertical
+        - horizontal
+      meta:enum:
+        vertical: Vertical
+        horizontal: Horizontal
+      examples:
+        - vertical
+    heading_text:
+      # NULLABLE ON PURPOSE. Canvas renders this content template with no entity
+      # in context during recipe apply, so the dynamic prop source
+      # (entity:node:blog title) has nothing to resolve and Canvas reports it as
+      # "Access denied to entity". The prop then arrives as NULL, and a bare
+      # `type: string` made the SDC reject it and Twig throw, which failed the
+      # whole recipe on every deploy (#342).
+      #
+      # This is NOT a permissions problem and must not be "fixed" by granting
+      # anonymous anything -- measured 2026-08-28, anonymous already has
+      # `access content` and view access to published blog nodes.
+      #
+      # It stays in `required`: the key must still be supplied. Only its VALUE
+      # may be null. card.twig renders it through cd_inline_html, whose signature
+      # is already `string|null` and casts, so a null heading renders empty.
+      type:
+        - string
+        - "null"
+      title: Heading
+      examples:
+        - "This is your card title"
+    level:
+      type: number
+      title: Heading level
+      enum:
+        - 2
+        - 3
+        - 4
+      default: 3
+      examples:
+        - 3
+    url:
+      type: string
+      title: Link
+    size:
+      type: string
+      title: Aspect ratio
+      description: "Shape of the card's image area. Defaults to 16×9. 'Natural' lets the image keep its own shape."
+      enum:
+        - natural
+        - "2:1"
+        - 16:9
+        - 3:2
+        - 4:3
+        - 1:1
+      meta:enum:
+        natural: Natural (match image)
+        2:1: "2×1"
+        16:9: "16×9"
+        3:2: "3×2"
+        4:3: "4×3"
+        1:1: Square
+      default: 16:9
+      examples:
+        - 16:9
+    image_fit:
+      type: string
+      title: Image fit
+      enum:
+        - cover
+        - contain
+      meta:enum:
+        cover: Fill (crop to frame)
+        contain: Fit (show whole image)
+      default: cover
+      examples:
+        - cover
+    media:
+      $ref: json-schema-definitions://canvas.module/image
+      title: Image
+      type: object
+      examples:
+        - src: "assets/jj-ying-8bghKxNU1j0-unsplash.jpg"
+          width: 1200
+          height: 900
+          alt: "Photo by jjying: https://unsplash.com/photos/purple-and-blue-light-digital-wallpaper-8bghKxNU1j0"
+    text:
+      type: string
+      title: Description
+      pattern: "(.|\\r?\\n)*"
+      examples:
+        - "Quaerat laborum rerum dolores dolores dolor qui."
+    is_text_centered:
+      type: boolean
+      title: Center text
+      examples:
+        - false

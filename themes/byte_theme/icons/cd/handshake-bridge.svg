@@ -1,0 +1,29 @@
+<!--
+  Sponsors — handshake silhouette over a Walnut Street truss span.
+  Per design doc §6: "Sponsors: handshake over bridge silhouette — partnership."
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none"
+     stroke="currentColor" stroke-width="1.6"
+     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <!-- Bridge truss span (compressed) -->
+  <g opacity="0.65" stroke-linecap="square" stroke-linejoin="miter">
+    <line x1="4" y1="46" x2="60" y2="46"/>
+    <line x1="4" y1="54" x2="60" y2="54"/>
+    <line x1="4" y1="46" x2="4" y2="54"/>
+    <line x1="60" y1="46" x2="60" y2="54"/>
+    <line x1="14" y1="46" x2="14" y2="54"/>
+    <line x1="24" y1="46" x2="24" y2="54"/>
+    <line x1="40" y1="46" x2="40" y2="54"/>
+    <line x1="50" y1="46" x2="50" y2="54"/>
+    <path d="M4 54 L14 46 L24 54 L40 46 L50 54 L60 46"/>
+  </g>
+  <!-- Handshake (two arms meeting) — left arm -->
+  <path d="M6 30 L20 30 L26 36 L32 32"/>
+  <path d="M6 30 L6 36"/>
+  <!-- Right arm -->
+  <path d="M58 30 L44 30 L38 36 L32 32"/>
+  <path d="M58 30 L58 36"/>
+  <!-- Clasp / center node -->
+  <circle cx="32" cy="32" r="3" fill="#B87333" stroke="none"/>
+  <circle cx="32" cy="32" r="5" stroke="#B87333" opacity="0.4"/>
+</svg>

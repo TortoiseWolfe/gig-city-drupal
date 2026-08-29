@@ -1,0 +1,24 @@
+<!--
+  Contact / Reach — signal waves emanating from Point Park atop
+  Lookout Mountain. Per design doc §6: "Contact: signal waves
+  from Lookout Mountain — connectivity."
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none"
+     stroke="currentColor" stroke-width="1.6"
+     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <!-- Mountain silhouette (Lookout's flat-top profile) -->
+  <path d="M2 50 L12 46 L22 38 L32 34 L42 34 L48 36 L52 42 L62 50 Z"
+        fill="currentColor" opacity="0.15" stroke="none"/>
+  <path d="M2 50 L12 46 L22 38 L32 34 L42 34 L48 36 L52 42 L62 50"
+        stroke-width="1.8"/>
+  <!-- Antenna mast at the apex -->
+  <line x1="32" y1="34" x2="32" y2="22" stroke-width="1.8"/>
+  <!-- Transmitter point -->
+  <circle cx="32" cy="22" r="2.5" fill="#7AB648" stroke="none"/>
+  <!-- Signal waves (3 expanding arcs) -->
+  <path d="M22 18 A 12 12 0 0 1 42 18" stroke="#7AB648" opacity="0.85"/>
+  <path d="M16 14 A 18 18 0 0 1 48 14" stroke="#7AB648" opacity="0.55"/>
+  <path d="M10 10 A 24 24 0 0 1 54 10" stroke="#7AB648" opacity="0.3"/>
+  <!-- River below -->
+  <path d="M0 56 Q16 54 32 56 T64 56" stroke-width="1" opacity="0.4"/>
+</svg>

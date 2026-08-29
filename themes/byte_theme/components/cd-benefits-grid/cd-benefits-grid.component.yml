@@ -1,0 +1,83 @@
+"$schema": "https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json"
+name: CD Benefits Grid
+group: example.org
+status: stable
+description: |
+  4-column benefits grid styled like a smaller cousin of the
+  cd-stat-billboard stats row. Each column: short Fraunces label
+  + 1-line tagline. Used for the Why Join section.
+  Recipe 07c.
+props:
+  type: object
+  required:
+    - eyebrow
+    - heading
+  properties:
+    eyebrow:
+      type: string
+      title: Drafting eyebrow
+      default: "Section 07 · Why join"
+      examples:
+        - "Section 07 · Why join"
+    heading:
+      type: string
+      title: Heading (HTML allowed)
+      default: "Why join the co-op"
+      examples:
+        - "Why join the <em>co-op</em>"
+    intro:
+      type: string
+      title: Intro paragraph (optional)
+      default: ""
+    anchor_id:
+      type: string
+      title: Anchor id (optional)
+      default: ""
+
+    # Benefit 1
+    b1_label:
+      type: string
+      title: Benefit 1 — label
+      default: "You Control"
+      examples: ["You Control"]
+    b1_tagline:
+      type: string
+      title: Benefit 1 — tagline
+      default: "Your site, your data, no platform lock-in."
+      examples: ["Your site, your data, no platform lock-in."]
+
+    # Benefit 2
+    b2_label:
+      type: string
+      title: Benefit 2 — label
+      default: "Members Decide"
+      examples: ["Members Decide"]
+    b2_tagline:
+      type: string
+      title: Benefit 2 — tagline
+      default: "Co-op governance puts roadmap choices in member hands."
+      examples: ["Co-op governance puts roadmap choices in member hands."]
+
+    # Benefit 3
+    b3_label:
+      type: string
+      title: Benefit 3 — label
+      default: "Co-op Pricing"
+      examples: ["Co-op Pricing"]
+    b3_tagline:
+      type: string
+      title: Benefit 3 — tagline
+      default: "Shared infrastructure keeps costs down."
+      examples: ["Shared infrastructure keeps costs down."]
+
+    # Benefit 4
+    b4_label:
+      type: string
+      title: Benefit 4 — label
+      default: "Local Talent"
+      examples: ["Local Talent"]
+    b4_tagline:
+      type: string
+      title: Benefit 4 — tagline
+      default: "Generates work for Gig City-area tech professionals."
+      examples: ["Generates work for Gig City-area tech professionals."]

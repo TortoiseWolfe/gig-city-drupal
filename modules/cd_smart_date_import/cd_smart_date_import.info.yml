@@ -1,0 +1,10 @@
+name: 'example.org Smart Date Recurrence Import'
+type: module
+description: 'Feeds target + node presave: turns iCal RRULE strings into smart_date_rule entities and expands recurring events into per-instance field_when deltas (#95).'
+core_version_requirement: ^11
+package: Custom
+dependencies:
+  - drupal:node
+  - smart_date:smart_date
+  - smart_date:smart_date_recur
+  - feeds:feeds

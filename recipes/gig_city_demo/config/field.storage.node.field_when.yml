@@ -1,0 +1,23 @@
+langcode: en
+status: true
+dependencies:
+  module:
+    - node
+    - smart_date
+id: node.field_when
+field_name: field_when
+entity_type: node
+type: smartdate
+settings: {  }
+module: smart_date
+locked: false
+# Unlimited cardinality so a recurring event holds one delta per occurrence.
+# Required both for hand-authored recurring events (the smart_date_recur Repeat
+# UI on /node/add/event — #115) and for feed-imported RRULEs (#95, expanded by
+# cd_smart_date_import). With cardinality 1, Drupal silently truncates a
+# recurring event to its first occurrence on save.
+cardinality: -1
+translatable: true
+indexes: {  }
+persist_with_no_fields: false
+custom_storage: false
