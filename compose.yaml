@@ -1,5 +1,7 @@
 services:
   mariadb:
+    # A ceiling, not yet measured: a container with none can take the whole machine.
+    mem_limit: 1g
     image: wodby/mariadb:${MARIADB_TAG:-11.4-3.34.5}
     container_name: ${PROJECT_NAME}_mariadb
     stop_grace_period: 30s
@@ -21,6 +23,8 @@ services:
       start_period: 30s
 
   php:
+    # A ceiling, not yet measured: a container with none can take the whole machine.
+    mem_limit: 1g
     image: wodby/drupal-cms:${DRUPAL_CMS_TAG:-2-1.3.5}
     container_name: ${PROJECT_NAME}_php
     restart: unless-stopped
@@ -95,6 +99,8 @@ services:
       start_period: 180s
 
   nginx:
+    # A ceiling, not yet measured: a container with none can take the whole machine.
+    mem_limit: 128m
     image: wodby/nginx:${NGINX_TAG:-1.28-5.46.8}
     container_name: ${PROJECT_NAME}_nginx
     restart: unless-stopped
@@ -121,6 +127,8 @@ services:
       - "${DRUPAL_PORT:-8080}:80"
 
   crond:
+    # A ceiling, not yet measured: a container with none can take the whole machine.
+    mem_limit: 512m
     image: wodby/drupal-cms:${DRUPAL_CMS_TAG:-2-1.3.5}
     container_name: ${PROJECT_NAME}_crond
     restart: unless-stopped
@@ -157,6 +165,8 @@ services:
   # --- Optional tools (start with: docker compose --profile tools up -d) ---
 
   mailpit:
+    # A ceiling, not yet measured: a container with none can take the whole machine.
+    mem_limit: 128m
     image: axllent/mailpit:v1.20
     container_name: ${PROJECT_NAME}_mailpit
     restart: unless-stopped
